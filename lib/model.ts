@@ -543,7 +543,7 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): string[] {
   const action = actionFor(p, capital, chain);
   const weekly = weeklyFor(p);
   const steps = [
-    `Make a fresh wallet, move in $${capital} plus ${gas} for the first transactions, and keep the seed phrase offline; farm with nothing else in that wallet.`,
+    `Make a fresh wallet, move in $${capital} plus ${gas} for the first transactions, and keep the seed phrase offline; farm with nothing else in that wallet. Cost: $${capital} plus ${gas} to fund it. Time: 10 minutes to set up.`,
     `${action}. Cost: $${capital} of capital plus ${gas}. Time: 20 minutes to set up.`,
     `Every week, ${weekly}, so the protocol sees activity in several weekly snapshots rather than one deposit. Cost: ${gas} a week. Time: 15 minutes a week.`,
     `Hold the position for ${hold} days before withdrawing: ${p.name} has run ${age === null ? 'long enough that its points page does not state a window' : `${age} days with no token on record`}, so several snapshots must see the wallet. Cost: the $${capital} stays in the position. Time: ${hold} days.`,
