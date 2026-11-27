@@ -1,0 +1,12 @@
+[
+ {
+  "date": "2026-11-26",
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "theme": "console",
+  "prompt": "a ranked board of pre-token DeFi protocols, sortable table with filters, per-row valuation arithmetic and a farm plan",
+  "sloplint": "before: 34 FAIL, 45 REFLEX, 6 WARN; after: 0 FAIL, 0 REFLEX, 0 WARN (static tier; render tier unavailable, no puppeteer-core)",
+  "deal": "1/3, seed ranked-board-pre-token-defi-e68b·21af5810·2026-11-26·r0"
+ }
+]
