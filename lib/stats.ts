@@ -476,6 +476,28 @@ export function oddsOf(fit: OddsFit, p: OddPt): number {
 }
 
 /**
+ * The odds as arithmetic a reader can redo: the base rate, then each kept term's own points,
+ * summing exactly to the printed odds. Same clamp at every step, so the parts telescope.
+ */
+export function oddsParts(fit: OddsFit, p: OddPt): string {
+  const cols = colsOf(fit.kept);
+  const x = designOf(p, cols, fit.center, fit.scale);
+  const sig = (z: number): number => Math.min(0.98, Math.max(0.02, 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, z))))));
+  const labels: Record<number, string> = { 1: 'log TVL', 2: 'age', 3: 'growth' };
+  let z = fit.coef[0]! * x[0]!;
+  let prev = sig(z);
+  const bits: string[] = [`${(prev * 100).toFixed(1)} base`];
+  for (let j = 1; j < x.length; j++) {
+    z += fit.coef[j]! * x[j]!;
+    const now = sig(z);
+    const pp = (now - prev) * 100;
+    bits.push(`${pp < 0 ? '-' : '+'}${Math.abs(pp).toFixed(1)} ${labels[cols[j]!] ?? 'term'}`);
+    prev = now;
+  }
+  return `${bits.join(' ')} = ${(prev * 100).toFixed(1)}%`;
+}
+
+/**
  * The log misses the model leaves on each comp when that comp was left out of the fit:
  * the honest scatter of a prediction, never an in-sample one.
  */

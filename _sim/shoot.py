@@ -18,14 +18,14 @@ async def main():
         # 1-board: default board, top of page, tall frame shows more rows
         await page.evaluate('window.scrollTo(0, 0)')
         await page.wait_for_timeout(200)
-        await page.screenshot(path=os.path.join(OUT, '1-board.jpg'), type='jpeg', quality=80)
+        await page.screenshot(path=os.path.join(OUT, '1-board.jpg'), type='jpeg', quality=84)
 
         # 2-detail: rank 1 row, full-page detail open (1200 frame keeps the dialog proportions)
         await page.set_viewport_size({'width': 1440, 'height': 1200})
         await page.wait_for_timeout(300)
         await page.evaluate('''() => { const tr = document.querySelector('.ledger tbody tr'); if (tr) tr.click(); }''')
         await page.wait_for_timeout(500)
-        await page.screenshot(path=os.path.join(OUT, '2-detail.jpg'), type='jpeg', quality=93)
+        await page.screenshot(path=os.path.join(OUT, '2-detail.jpg'), type='jpeg', quality=88)
         await page.evaluate('''() => { const b = document.getElementById('back'); if (b) b.click(); }''')
         await page.wait_for_timeout(300)
 
@@ -40,7 +40,7 @@ async def main():
         await page.wait_for_timeout(300)
         await page.evaluate('''() => { const ths = document.querySelectorAll('.ledger thead th'); const t = ths[ths.length - 1]; if (t) (t.firstElementChild || t).click(); }''')
         await page.wait_for_timeout(600)
-        await page.screenshot(path=os.path.join(OUT, '3-filtered.jpg'), type='jpeg', quality=79)
+        await page.screenshot(path=os.path.join(OUT, '3-filtered.jpg'), type='jpeg', quality=81)
         await b.close()
 
     from PIL import Image

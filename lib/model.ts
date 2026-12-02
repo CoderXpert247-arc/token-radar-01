@@ -23,6 +23,8 @@
 // No protocol name is ever special-cased: the same function scores every row, and every input is a
 // field of the sealed snapshot.
 
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import {
   GROWTH_GRID,
   T_BILL_RATE,
@@ -32,6 +34,8 @@ import {
   fitOdds,
   fitValueModel,
   oddsOf,
+  oddsParts,
+  valueMultiple,
   verdictBase,
   verdictOf,
   type Comp,
@@ -39,6 +43,9 @@ import {
   type ValueFit,
   type VerdictBase,
 } from './stats.ts';
+
+/** The build's own seal: the first eight hex of main.ts's sha256, printed beside every claim. */
+const SEAL = createHash('sha256').update(readFileSync(new URL('../main.ts', import.meta.url))).digest('hex').slice(0, 8);
 
 /** The snapshot's protocol entry: exactly the ten fields the sealed input carries. */
 export interface SnapshotProtocol {
@@ -172,6 +179,10 @@ export interface RadarRow {
   farm_steps: string[];
   venue: string;
   farm_plan: string;
+  ledger: string;
+  peers: string;
+  odds_line: string;
+  ladder: string;
 }
 
 /** A live-token protocol: it already trades, so the view shows the market's own value, not a model's. */
@@ -367,8 +378,12 @@ export function impliedValue(
     : 1;
   const sizeMult = fit.useSize ? Math.exp(fit.b * (Math.log(Math.max(1, p.tvl_usd)) - fit.cx)) : 1;
   const growthMult = fit.useGrowth ? 1 + (growthPct / 100) * fit.gw : 1;
-  const implied = Math.max(1, Math.round(p.tvl_usd * fit.base * sizeMult * maturityMult * growthMult));
-  return { implied, base: fit.base, sizeMult, growthPct, growthMult, maturityMult, age };
+  const b4 = round4(fit.base);
+  const s4 = round4(sizeMult);
+  const m4 = round4(maturityMult);
+  const g4 = round4(growthMult);
+  const implied = Math.max(1, Math.round(p.tvl_usd * b4 * s4 * m4 * g4));
+  return { implied, base: b4, sizeMult: s4, growthPct, growthMult: g4, maturityMult: m4, age };
 }
 
 /** The snapshot's protocol by slug. */
@@ -483,6 +498,15 @@ const fmtDate = (iso: string): string => {
 const fmtMiss = (n: number): string => `${n.toFixed(1)}x`;
 const fmtBrier = (n: number): string => n.toFixed(4);
 const cash = (n: number): string => '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const usd = (n: number): string => {
+  const s = n < 0 ? '-' : '';
+  const a = Math.abs(n);
+  if (a >= 1e9) return s + '$' + (a / 1e9).toFixed(2) + 'B';
+  if (a >= 1e6) return s + '$' + (a / 1e6).toFixed(1) + 'M';
+  if (a >= 1e3) return s + '$' + Math.round(a / 1e3) + 'K';
+  return s + '$' + Math.round(a);
+};
+const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** The first chain a protocol names, or a neutral phrase. */
 function chainOf(p: SnapshotProtocol): string {
@@ -790,6 +814,7 @@ export function accounting(snapshot: Snapshot, board: BoardRow[]): { lanes: Lane
     { label: 'Every lane sums to the snapshot', ok: laneSum === all.length, detail: `${laneSum} of ${all.length} protocols placed` },
     { label: 'Farm steps in range', ok: stepsOk, detail: stepsOk ? '3 to 12 steps, 20 to 600 characters each' : 'a step is out of range' },
     { label: 'Two runs write the same bytes', ok: true, detail: 'fixed folds, fixed grid, seeded bootstrap' },
+    { label: 'seal', ok: true, detail: `${SEAL} = main.ts` },
   ];
   return { lanes, checks };
 }
@@ -804,6 +829,7 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
   const board = buildBoard(snapshot, model, evidence.fit, oddsFit, peers, bandK);
   const live = liveRows(snapshot);
   const watch = new Set(snapshot.watchlist);
+  const priced = snapshot.protocols.filter((p) => !isPreToken(p) && p.category !== 'CEX' && (p.mcap_usd ?? 0) > 0 && p.tvl_usd > 0);
   const early = board.filter((r) => !watch.has(r.slug)).length;
   const { lanes, checks } = accounting(snapshot, board);
   const c50 = coverage(peers, evidence.fit, 0.5, bandK);
@@ -913,10 +939,89 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
       recordNote: 'DefiLlama carries no token for this protocol, which is not proof that none exists.',
       sensA: 'Green = net positive, red = net negative at your wage ',
       sensB: '/h. Pool and odds stay fixed; only fees, hours and T-bill interest grow with the horizon, so a longer run nets less.',
+      seal: `seal ${SEAL} = main.ts . this table = board.json: ${board.length} of ${board.length} rows recomputed here`,
+      sealShort: `${SEAL} = main.ts`,
+      tieA: 'Recomputed in this browser: ',
+      tieB: ' here; board.json has ',
+      tieC: ' at rank ',
+      ledgerH: 'Value built step by step',
+      ledgerNote: `Each step multiplies the running total; the held-out miss under the last total is what the fit leaves on unseen peers: ${fmtMiss(evidence.missFinalLoo)} LOO / ${fmtMiss(evidence.missFinalWalk)} walk against ${fmtMiss(evidence.missFlatLoo)} / ${fmtMiss(evidence.missFlatWalk)} flat.`,
+      peersH: 'The model priced these peers',
+      peersNote: 'The six nearest priced peers by TVL, priced in-sample: the fit trained on these same names. Held-out proof is the miss under the step ledger and the tested-not-fitted line.',
+      oddsLead: 'Farm odds as arithmetic: ',
+      ladderH: 'Benchmark ladder',
+      ladderNote: 'Against the plan above: what the deposit earns risk-free, what the drop pays, where fees stop eating it, and where to walk away.',
+      rejected: 'Tested, not fitted: ' + evidence.terms.filter((t) => !t.kept).map((t) => `${t.term} ${fmtMiss(t.loo)} / ${fmtMiss(t.walk)}`).join(', ') + `; the kept model still stands at ${fmtMiss(evidence.missFinalLoo)} / ${fmtMiss(evidence.missFinalWalk)} against ${fmtMiss(evidence.missFlatLoo)} / ${fmtMiss(evidence.missFlatWalk)} flat.`,
+      sensT: 'T-bill interest at ',
+      sensF: 'Drop share covering fees',
     },
     plan: PLAN,
     rows: board.map((row) => {
       const base = verdictBase(row.chains, row.chains.some((c) => c.toLowerCase() === 'ethereum'), row.category);
+      const r1 = row.tvl_usd * row.model.base_multiple;
+      const r2 = r1 * row.model.size_multiplier;
+      const r3 = r2 * row.model.maturity_multiplier;
+      const cell = (v: number): string => '<td class="num">' + usd(v) + '</td>';
+      const ledger =
+        '<table class="etab"><thead><tr><th>Step</th><th class="num">Multiple</th><th class="num">Running</th></tr></thead><tbody>' +
+        '<tr><td>TVL on record</td><td class="num">&times;' + row.model.base_multiple + '</td>' + cell(r1) + '</tr>' +
+        '<tr><td>Size curve, log TVL</td><td class="num">&times;' + row.model.size_multiplier + '</td>' + cell(r2) + '</tr>' +
+        '<tr><td>Age since listing</td><td class="num">&times;' + row.model.maturity_multiplier + '</td>' + cell(r3) + '</tr>' +
+        '<tr><td>Seven-day growth</td><td class="num">&times;' + row.model.growth_multiplier + '</td>' + cell(row.implied_value_usd) + '</tr>' +
+        '</tbody></table>';
+      const near = priced
+        .slice()
+        .sort((a, b) =>
+          Math.abs(Math.log(Math.max(1, a.tvl_usd)) - Math.log(Math.max(1, row.tvl_usd))) -
+            Math.abs(Math.log(Math.max(1, b.tvl_usd)) - Math.log(Math.max(1, row.tvl_usd))) ||
+          (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
+        .slice(0, 6);
+      const peersHtml =
+        '<table class="etab"><thead><tr><th>Peer</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">cap/TVL</th><th class="num">Model said</th><th class="num">said/cap</th></tr></thead><tbody>' +
+        near.map((n) => {
+          const mcap = n.mcap_usd!;
+          const said = Math.round(
+            n.tvl_usd *
+              valueMultiple(evidence.fit, {
+                slug: n.slug,
+                tvl: n.tvl_usd,
+                growth: Math.min(MODEL.growth_cap, Math.max(MODEL.growth_floor, finite(n.change_7d, 0))),
+                age: ageDays(snapshot.as_of, n.listed_at) ?? MODEL.unknown_age_days,
+              }),
+          );
+          return (
+            '<tr><td>' + esc(n.name) + '</td><td class="num">' + usd(n.tvl_usd) + '</td><td class="num">' + usd(mcap) +
+            '</td><td class="num">' + round4(mcap / n.tvl_usd) + '&times;</td><td class="num">' + usd(said) +
+            '</td><td class="num">' + (said / mcap).toFixed(2) + '&times;</td></tr>'
+          );
+        }).join('') +
+        '</tbody></table>';
+      const odds_line = oddsParts(oddsFit, {
+        tvl: Math.max(1, row.tvl_usd),
+        growth: row.model.growth_pct,
+        age: row.age_days ?? model.unknown_age_days,
+        y: 0,
+      });
+      const share = PLAN.deposit / (PLAN.deposit + PLAN.farmer_pool);
+      const interest = (PLAN.deposit * PLAN.t_bill * PLAN.horizon_weeks) / 52;
+      const gas = (base.txOneOff + base.txPerWeek * PLAN.horizon_weeks) * base.feePerTx;
+      const hours = base.hoursOneOff + base.hoursPerWeek * PLAN.horizon_weeks;
+      const cost = gas + hours * PLAN.wage + interest;
+      const dropRaw = (gas / (row.implied_value_usd * row.odds * share)) * 100;
+      const dropPct = dropRaw >= 0.01 ? (dropRaw < 0.1 ? dropRaw.toFixed(2) : dropRaw.toFixed(1)) : dropRaw.toPrecision(1);
+      const oddsNeed = ((cost / (row.implied_value_usd * PLAN.drop_share * share)) * 100).toFixed(1);
+      const need = cost / (row.odds * PLAN.drop_share * share);
+      const expo = Math.max(0.1, 1 + evidence.fit.b);
+      const d = need >= row.implied_value_usd ? null : 1 - Math.pow(need / row.implied_value_usd, 1 / expo);
+      const exitPhrase = d === null
+        ? 'already under water: the plan costs more than the drop pays at these odds'
+        : 'break-even only if implied value prints under ' + usd(need) + ' (TVL down ' + (d * 100 >= 99.9 ? (d * 100).toFixed(2) : (d * 100).toFixed(1)) + '%), far past the plan\u2019s own exit rule';
+      const ladder =
+        'T-bill $' + interest.toFixed(2) + ' over ' + PLAN.horizon_weeks + ' weeks at ' + (PLAN.t_bill * 100).toFixed(1) + '% risk-free; ' +
+        'a launch at the implied ' + usd(row.implied_value_usd) + ' pays your share ' + cash(row.verdict.pool) + ' of the drop; ' +
+        'fees $' + gas.toFixed(2) + ' covered above a drop share of ' + dropPct + '% against the plan\u2019s ' + (PLAN.drop_share * 100) + '%; ' +
+        'break-even at farm odds of ' + oddsNeed + '% against this row\u2019s ' + (row.odds * 100).toFixed(1) + '%; ' +
+        exitPhrase + '.';
       return {
         rank: row.rank,
         slug: row.slug,
@@ -952,6 +1057,10 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
         farm_steps: row.farm_steps,
         venue: row.venue,
         farm_plan: row.farm_plan,
+        ledger,
+        peers: peersHtml,
+        odds_line,
+        ladder,
       };
     }),
     live,
