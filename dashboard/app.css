@@ -145,10 +145,15 @@ button,input,select,textarea{font:inherit;}
 .odds .meter i{display:block;height:4px;background:var(--color-cool);border-radius:var(--radius-pill);}
 .value .vbar i{position:absolute;top:0;bottom:0;background:var(--color-accent);border-radius:var(--radius-pill);}
 .name .rk{font-family:var(--font-outlier);font-weight:400;font-variant-numeric:tabular-nums slashed-zero;color:var(--color-muted);}
-.name .rk-first{color:var(--color-accent);font-weight:500;}
-.name .rk-podium{color:var(--color-ink-2);font-weight:500;}
-.ledger td.imp{background:color-mix(in oklab,var(--color-cool-soft) 32%,transparent);}
-.ledger thead th.imp{background:color-mix(in oklab,var(--color-paper-2) 74%,var(--color-cool-soft));}
+.name .rk-first{background:var(--color-accent);color:var(--color-accent-ink);font-weight:600;padding:0 var(--space-3xs);border-radius:var(--radius-pill);}
+.name .rk-podium{background:color-mix(in oklab,var(--color-ink) 10%,transparent);color:var(--color-ink);font-weight:600;padding:0 var(--space-3xs);border-radius:var(--radius-pill);}
+.ledger tbody tr.p1 td:not(.imp){background:color-mix(in oklab,var(--color-accent) 10%,transparent);}
+.ledger tbody tr.p1 td:first-child{box-shadow:inset 3px 0 0 var(--color-accent);}
+.ledger tbody tr.p23 td:not(.imp){background:color-mix(in oklab,var(--color-cool) 7%,transparent);}
+.ledger td.grow-pos{color:var(--color-ok);}
+.ledger td.grow-neg{color:var(--color-bad);}
+.ledger td.imp{background:color-mix(in oklab,var(--color-cool-soft) 44%,transparent);}
+.ledger thead th.imp{background:color-mix(in oklab,var(--color-paper-2) 55%,var(--color-cool-soft));}
 .gbar{display:block;height:4px;margin-top:var(--space-3xs);background:var(--color-rule);border-radius:var(--radius-pill);}
 .gbar i{display:block;height:4px;border-radius:var(--radius-pill);background:currentColor;}
 .plan-cell{max-width:270px;}

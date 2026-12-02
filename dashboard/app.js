@@ -349,6 +349,7 @@ list.forEach(function (r) {
   var v = rowVerdict(r);
   var chains = (r.chains || []).slice(0, 2).join(', ') + ((r.chains || []).length > 2 ? ' +' + (r.chains.length - 2) : '');
   var tr = el('tr', {
+    class: r.rank === 1 ? 'p1' : r.rank <= 3 ? 'p23' : null,
     'aria-selected': state.selected === r.slug ? 'true' : 'false',
     tabindex: '0',
     onclick: function () { openDetail(r.slug); },
