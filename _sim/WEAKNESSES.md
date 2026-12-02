@@ -132,8 +132,22 @@ Status key: [ ] open · [x] fixed · [~] accepted trade (cannot fix within const
   shrank the left column faster than the right, leaving a hole before "Where
   it could land". FIXED: the `Tested, not fitted:` line (model-test evidence,
   not net-matrix evidence) moved from the right column's net section to the
-  end of the peers section. Measured after: left col ends 1024, right 1028 -
-"4px difference, whole page ends 1387 <= 1440.
+  end of the peers section. Measured after: left col ends 1024, right 1028,
+  a 4px difference, whole page ends 1387 <= 1440.
+- [x] **24. The dashboard was dense but visually flat**: nothing about it
+  said "made" beyond spacing. FIXED as a deliberate aesthetic pass, all on the
+  existing tokens: a gradient hairline under the sticky bar (amber to cool to
+  rule), a lit-edge sheen on panels and evidence cards (inset 1px ink
+  highlight plus a 4% top gradient), uppercase letterspaced micro-labels on
+  the readings strip (instrument-panel label/value pairing), an amber tick
+  before every section heading (board h2 and detail h3), gradient-filled
+  FARM/MARGINAL verdict chips with tinted borders, and a soft `currentColor`
+  text-glow on the implied-value and reading numbers so the fitted figure is
+  the brightest thing in each row. Source was minified to make room
+  (app.css 29,664 -> 27,232 B), keeping dossier text at 63,289 / 65,536 with
+  no cut markers (the first attempt went over the cap and textcheck caught
+  133 B of index.html truncated). All three screenshots re-shot in band at
+  341,149 / 342,824 / 330,260 B.
 
 ---
 
