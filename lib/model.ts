@@ -234,6 +234,9 @@ export interface RadarData {
     base: number;
     size_slope: number;
     size_center: number;
+    /** Full-precision fit constants: the dashboard recomputes every implied value from the raw snapshot figures with these. */
+    size_slope_raw: number;
+    size_center_raw: number;
     coverage50: { share: number; n: number };
     coverage80: { share: number; n: number };
   };
@@ -865,6 +868,8 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
       base: round4(evidence.fit.base),
       size_slope: round4(evidence.fit.b),
       size_center: round4(evidence.fit.cx),
+      size_slope_raw: evidence.fit.b,
+      size_center_raw: evidence.fit.cx,
       coverage50: c50,
       coverage80: c80,
     },
@@ -905,6 +910,8 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
       errH: 'The board could not be drawn',
       errP: 'data.js is missing beside this page. Restore it and reload.',
       liveCaption: 'These already have a token, so market cap is a fact, not a model. Their market cap to TVL ratios are the prices the base multiple is fitted from.',
+      liveNote: 'It already trades a token, so the pre-token board does not rank it: the radar ranks only protocols whose token does not exist yet. Its figures come from the same snapshot and are shown here for comparison.',
+      liveRank: 'already trades, not ranked',
       hint: '. Click a row for the plan.',
       asOf: `snapshot ${fmtDate(snapshot.as_of)}`,
       tiers: { all: 'All tiers', FARM: 'Farm', MARGINAL: 'Marginal', SKIP: 'Skip' },
