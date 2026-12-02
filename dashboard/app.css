@@ -70,7 +70,7 @@ button, input, select, textarea { font: inherit; }
 .field input:hover, .field select:hover { border-color: var(--color-rule-2); }
 .field input:focus-visible, .field select:focus-visible { outline-color: var(--color-accent); border-color: var(--color-ink-2); }
 .field select { width: auto; min-width: 150px; padding-right: var(--space-lg); }
-.search { min-width: 260px; }
+.search { min-width: 240px; }
 .tabs { display: flex; flex-wrap: nowrap; gap: var(--space-xs); min-width: 0; }
 .tabs button { position: relative; height: var(--ctl); padding-inline: var(--space-md); background: var(--color-paper-3); color: var(--color-ink-2); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
 .tabs button::before { content: ""; position: absolute; inset: -8px; }
@@ -79,6 +79,7 @@ button, input, select, textarea { font: inherit; }
 .tabs button[aria-pressed="true"] { background: transparent; border-color: var(--color-cool); color: var(--color-cool); box-shadow: inset 0 -2px 0 var(--color-cool); }
 .controls .field.row { flex: none; }
 .count { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-outlier); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; color: var(--color-muted); white-space: nowrap; }
+.count:not(.hintline) { flex: 1 1 0; margin-left: 0; text-align: right; }
 .count.hintline { margin-left: var(--space-md); color: var(--color-accent); overflow: visible; }
 .caption { padding: var(--space-sm) var(--space-md) 0; font-size: var(--text-sm); color: var(--color-muted); text-align: left; caption-side: top; }
 .plan { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-sm); padding: 0 var(--space-md); background: var(--color-paper-3); }

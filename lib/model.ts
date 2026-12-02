@@ -908,7 +908,7 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
       hint: '. Click a row for the plan.',
       asOf: `snapshot ${fmtDate(snapshot.as_of)}`,
       tiers: { all: 'All tiers', FARM: 'Farm', MARGINAL: 'Marginal', SKIP: 'Skip' },
-      sorts: { rank: 'rank', name: 'name', tvl: 'TVL', growth: '7d', age: 'no-token age', odds: 'farm odds', implied: 'implied value', net: 'net of fees', per: 'net per hour', mcap: 'market cap', ratio: 'mcap to TVL' },
+      sorts: { rank: 'rank', name: 'name', tvl: 'TVL', growth: '7d', age: 'age', odds: 'odds', implied: 'implied', net: 'net', per: 'net/h', mcap: 'mcap', ratio: 'mcap/TVL' },
       evidH: 'How implied value is computed',
       acctSub: `${snapshot.protocols.length} records in disjoint lanes: coverage is counted, not claimed.`,
       acctH: 'Where every protocol went',

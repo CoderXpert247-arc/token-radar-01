@@ -1,8 +1,8 @@
 {
  "out/board.json": "1bc4e9bca5d1bf02b665c79711e5f704432f5c40e2a1263a1cee83b435aacb86",
- "out/data.js": "855d1777c1ef7fd2d70caf826ca6a62fd772b3949bfc00b9f45c8c1f91645515",
- "out/dossier.json": "3ffed303cee08eea3c75b8fd300dec88258aca7c551d7ae89e32acfdcfdac7da",
- "out/dashboard/app.css": "2150e4d42ecf7cd99e3c0e1e6407cfde1a0b785199e56f203621e8f93e5003f5",
+ "out/data.js": "6c357697226a0844483f16d8fb098bea83d3db924c8eea791dde233522dfd57d",
+ "out/dossier.json": "d53c348d813b402a23701539c36a66c0c91be2d25479cb9c70e3fe1f6a1926d9",
+ "out/dashboard/app.css": "60f785cc6ceda4974ae370715472756ecea331f55898e772f32643ce108a7db3",
  "out/dashboard/app.js": "884926ab78b2fef460d6f18ba402f9cac11a3ce892789dfdee9c506785f4e6bc",
  "out/dashboard/index.html": "7d42f2a195b76dc7b0ef6312c19540306a88e5dd29bc1447b6362f9adf21f830"
 }
