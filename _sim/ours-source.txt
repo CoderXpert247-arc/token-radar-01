@@ -1,0 +1,1019 @@
+## Dashboard
+
+Files: 5 (61733 bytes)
+- app.css (23789 bytes)
+- app.js (32135 bytes)
+- base.css (2007 bytes)
+- index.html (1673 bytes)
+- tokens.css (2129 bytes)
+
+## Source
+
+### app.css
+
+23789 bytes, 224 lines
+
+```css
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Console (deal 1/3, seed ranked-board-pre-token-defi-e68b·21af5810·2026-11-26·r0) · redesign: full
+ * nav: top bar, mark and wordmark left, four snapshot facts right, hairline under · footer: one line of snapshot facts
+ * signature: the ranked ledger on one hairline surface, cool for model numbers, amber for the plan a person chose, evidence and accounting stated beneath
+ * states: full, empty, error · console: graphite · axes: dark/grotesk-sans/chromatic-amber · posture: restrained · contrast: pass · v2.1.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, the head could belong to any ranked data screen; led it with this board's own coverage sentence and set the readings in the measured face · final review 2026-11-27: clean, no change made */
+@import url("./tokens.css");
+@import url("./base.css");
+
+/* ---------- shell: the top bar ---------- */
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: var(--space-xs); top: var(--space-xs); z-index: var(--z-toast); background: var(--color-accent); color: var(--color-accent-ink); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); }
+.bar { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); color: var(--color-ink); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.bar-in { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: var(--space-xl); }
+.brand { display: flex; align-items: center; gap: var(--space-sm); text-decoration: none; }
+.brand-text { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.brand-text .wordmark { font-size: var(--text-md); line-height: 1.25; }
+.tagline { font-size: var(--text-2xs); line-height: 1.25; color: var(--color-muted); white-space: nowrap; }
+.mark { position: relative; width: var(--space-lg); height: var(--space-lg); flex: none; border: var(--rule-hair) solid var(--color-rule-2); border-radius: 50%; }
+.mark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44%; height: var(--rule-hair); background: var(--color-cool); transform-origin: 0 50%; transform: rotate(-42deg); }
+.wordmark { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); letter-spacing: var(--tracking-display); color: var(--color-ink); }
+.facts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-xs); }
+.chip { font-size: var(--text-xs); color: var(--color-muted); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-chip); padding: var(--space-2xs) var(--space-xs); white-space: nowrap; }
+.chip.cool { color: var(--color-cool); background: var(--color-cool-soft); border-color: var(--color-cool-soft); }
+
+/* ---------- the screen head ---------- */
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-sm) var(--space-lg); padding-block: var(--space-xs) var(--space-2xs); }
+.head-text { min-width: 0; }
+.head h1 { font-size: var(--text-2xl); max-width: 40ch; }
+.readings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex: 1 1 auto; min-width: 340px; }
+.reading { padding-inline: var(--space-md); border-left: var(--rule-hair) solid var(--color-rule); min-width: 0; }
+.reading:first-child { padding-left: 0; border-left: 0; }
+.reading:last-child { padding-right: 0; }
+.reading b { display: block; font-family: var(--font-outlier); font-weight: 400; font-size: var(--text-xl); line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums slashed-zero; color: var(--color-ink); white-space: nowrap; }
+.reading.cool b { color: var(--color-cool); }
+.reading.accent b { color: var(--color-accent); }
+.reading span { display: block; margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
+
+/* ---------- one surface: controls, plan, then the ledger ---------- */
+.panel { background: var(--color-paper-2); color: var(--color-ink); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); overflow: clip; margin-bottom: var(--space-md); }
+.controls { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-sm); padding: var(--space-2xs) var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.field { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; }
+.controls .field { flex-direction: row; align-items: center; gap: var(--space-xs); }
+.field > label, .field > .field-label { font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
+.field input, .field select { height: var(--space-xl); padding-inline: var(--space-sm); background: var(--color-paper-3); color: var(--color-ink); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); font-size: var(--text-sm); outline: 2px solid transparent; outline-offset: -3px; transition: border-color var(--dur-micro) var(--ease-out); }
+.field input::placeholder { color: var(--color-muted); }
+.field input:hover, .field select:hover { border-color: var(--color-rule-2); }
+.field input:focus-visible, .field select:focus-visible { outline-color: var(--color-focus); border-color: var(--color-ink-2); }
+.field select { width: 100%; padding-right: var(--space-lg); }
+.search { min-width: 180px; }
+.tabs { display: flex; flex-wrap: nowrap; gap: var(--space-xs); min-width: 0; }
+.tabs button { position: relative; height: var(--space-xl); padding-inline: var(--space-md); background: var(--color-paper-3); color: var(--color-ink-2); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.tabs button::before { content: ""; position: absolute; inset: -8px; }
+.tabs button:hover { color: var(--color-ink); border-color: var(--color-muted); }
+.tabs button:active { transform: translateY(1px); }
+.tabs button[aria-pressed="true"] { background: transparent; border-color: var(--color-cool); color: var(--color-cool); box-shadow: inset 0 -2px 0 var(--color-cool); }
+.controls .field.row { flex: none; }
+.count { margin-left: auto; font-family: var(--font-outlier); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; color: var(--color-muted); white-space: nowrap; }
+.caption { padding: var(--space-sm) var(--space-md) 0; font-size: var(--text-sm); color: var(--color-muted); text-align: left; caption-side: top; }
+
+/* ---------- the plan strip: four sliders, verdicts re-priced live ---------- */
+.plan { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-sm); padding: var(--space-2xs) var(--space-md); background: var(--color-paper-3); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.plan-fields { display: flex; flex-wrap: nowrap; gap: var(--space-xs) var(--space-sm); flex: 1 1 auto; min-width: 0; }
+.range-field { display: grid; grid-template-columns: minmax(76px, auto) minmax(0, 1fr); align-items: center; gap: var(--space-xs); flex: 1 1 190px; min-width: 180px; max-width: 420px; }
+.range-field > label { font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.range-row { display: flex; align-items: center; gap: var(--space-xs); min-width: 0; }
+.range-row input[type="range"] { flex: 1 1 auto; min-width: 60px; height: var(--space-xl); padding: 0; background: transparent; border: 0; border-radius: 0; transition: none; cursor: pointer; }
+.range-row input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: var(--color-rule); border-radius: var(--radius-pill); }
+.range-row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 12px; height: 12px; margin-top: calc(-1 * var(--space-2xs)); border-radius: 50%; background: var(--color-accent); border: 2px solid var(--color-paper); }
+.range-row input[type="range"]::-moz-range-track { height: 4px; background: var(--color-rule); border-radius: var(--radius-pill); }
+.range-row input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; background: var(--color-accent); border: 2px solid var(--color-paper); }
+.range-row input[type="range"]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.range-row output { font-family: var(--font-outlier); font-size: var(--text-xs); font-variant-numeric: tabular-nums slashed-zero; color: var(--color-ink-2); min-width: 44px; text-align: right; white-space: nowrap; }
+.mix { display: flex; align-items: baseline; gap: var(--space-xs); flex: none; padding-bottom: var(--space-3xs); font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+.mix b { font-family: var(--font-outlier); font-weight: 400; font-size: var(--text-md); font-variant-numeric: tabular-nums slashed-zero; color: var(--color-ink); }
+.mix b + span { margin-right: var(--space-sm); }
+.mix .f { color: var(--color-ok); }
+.mix .m { color: var(--color-accent); }
+.mix .s { color: var(--color-muted); }
+.pills { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-xs); padding: var(--space-xs) var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.pills.tight { padding: var(--space-xs) 0 0; border-bottom: 0; }
+.pill { display: inline-flex; align-items: baseline; gap: var(--space-2xs); line-height: 1.4; color: var(--color-muted); background: var(--color-paper-3); border-color: var(--color-rule); }
+.pill b { font-weight: 500; color: var(--color-ink-2); }
+.pill .tick { color: var(--color-ok); }
+.pill.bad .tick { color: var(--color-bad); }
+
+/* ---------- the ledger ---------- */
+.table-wrap { padding-bottom: var(--space-xs); }
+.ledger { width: 100%; border-collapse: collapse; }
+.ledger thead th { position: sticky; top: var(--space-xl); z-index: var(--z-sticky); background: var(--color-paper-2); color: var(--color-ink-2); font-family: var(--font-body); font-weight: 500; font-size: var(--text-sm); text-align: left; padding: var(--space-2xs) var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule-2); white-space: nowrap; }
+.ledger thead th.num { text-align: right; }
+.ledger thead button { display: inline-flex; align-items: center; gap: var(--space-2xs); background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; transition: color var(--dur-micro) var(--ease-out); }
+.ledger thead button:hover { color: var(--color-ink); }
+.ledger thead button:active { transform: translateY(1px); }
+.ledger thead .sort { color: var(--color-accent); font-size: var(--text-xs); }
+.ledger tbody tr { border-bottom: var(--rule-hair) solid var(--color-rule); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.ledger tbody tr:last-child { border-bottom: 0; }
+.ledger tbody tr:hover { background: var(--color-paper-3); }
+.ledger tbody tr:active { background: var(--color-rule); }
+.ledger tbody tr[aria-selected="true"] { background: var(--color-accent-soft); color: var(--color-ink); }
+.ledger tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 2px 0 0 var(--color-accent); }
+.ledger td { padding: var(--space-3xs) var(--space-md); font-size: var(--text-sm); color: var(--color-ink-2); vertical-align: middle; }
+.ledger td.num { text-align: right; font-family: var(--font-outlier); font-variant-numeric: tabular-nums slashed-zero; }
+.ledger td.rank { min-width: var(--space-2xl); color: var(--color-muted); line-height: 1.25; }
+.ledger td.cool { color: var(--color-cool); }
+.grow-pos { color: var(--color-ok); }
+.grow-neg { color: var(--color-bad); }
+.grow-flat { color: var(--color-muted); }
+.age-unknown { color: var(--color-muted); }
+.name { display: flex; flex-direction: column; gap: 0; min-width: 240px; }
+.name b { font-size: var(--text-md); font-weight: 500; line-height: 1.2; color: var(--color-ink); }
+.name .sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); font-size: var(--text-2xs); line-height: 1.2; color: var(--color-muted); }
+.tag, .call, .out, .pill { font-size: var(--text-xs); padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-chip); border: var(--rule-hair) solid transparent; white-space: nowrap; }
+.tag-wl { color: var(--color-accent); background: var(--color-accent-soft); }
+.tag-early, .tag-live { color: var(--color-cool); background: var(--color-cool-soft); }
+.value { display: flex; flex-direction: column; align-items: flex-end; gap: 0; }
+.value b { font-family: var(--font-outlier); font-weight: 500; font-size: var(--text-md); line-height: 1.3; font-variant-numeric: tabular-nums slashed-zero; color: var(--color-cool); }
+.band { font-family: var(--font-outlier); font-size: var(--text-xs); line-height: 1.3; font-variant-numeric: tabular-nums slashed-zero; color: var(--color-muted); }
+.ledger td.rank .band { display: block; }
+.odds { display: flex; flex-direction: column; align-items: flex-end; gap: 0; }
+.ledger td.odds { font-size: var(--text-xs); }
+.odds .meter { display: block; width: var(--space-xl); height: 4px; background: var(--color-rule); border-radius: var(--radius-pill); }
+.odds .meter i { display: block; height: 4px; background: var(--color-cool); border-radius: var(--radius-pill); }
+.verdict { text-align: right; white-space: nowrap; }
+.call, .out { display: inline-block; line-height: 1.3; }
+.call { font-weight: 500; }
+.call-farm { color: var(--color-ok); background: var(--color-ok-soft); }
+.call-marginal { color: var(--color-accent); background: var(--color-accent-soft); }
+.call-skip { color: var(--color-muted); background: var(--color-paper-3); border-color: var(--color-rule); }
+.verdict .net { margin-left: var(--space-xs); font-family: var(--font-outlier); font-size: var(--text-xs); font-variant-numeric: tabular-nums slashed-zero; }
+
+/* ---------- sections: the accounting, then the evidence ---------- */
+.section { padding: var(--space-xs) var(--space-md); }
+.section h2 { font-size: var(--text-lg); }
+.section .sub { color: var(--color-muted); font-size: var(--text-2xs); line-height: 1.45; margin-bottom: var(--space-2xs); max-width: 130ch; }
+.formula { display: block; background: var(--color-paper-3); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-2xs) var(--space-sm); font-family: var(--font-outlier); font-size: var(--text-2xs); line-height: 1.5; color: var(--color-ink-2); font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+.formula b { font-weight: 500; color: var(--color-ink); }
+.formula .k { font-weight: 500; color: var(--color-cool); }
+.evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-sm); }
+.ecard { display: flex; flex-direction: column; gap: var(--space-2xs); background: var(--color-paper-3); color: var(--color-ink); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-sm); min-width: 0; }
+.ecard h3 { font-size: var(--text-xs); font-weight: 500; color: var(--color-muted); max-width: none; text-transform: uppercase; letter-spacing: 0.05em; }
+.ecard .note { font-size: var(--text-2xs); line-height: 1.35; color: var(--color-muted); }
+.etab { width: 100%; border-collapse: collapse; }
+.etab th { font-size: var(--text-2xs); font-weight: 500; color: var(--color-muted); text-align: left; padding: var(--space-3xs) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule-2); white-space: nowrap; }
+.etab th.num { text-align: right; }
+.etab td { font-size: var(--text-2xs); line-height: 1.3; color: var(--color-ink-2); padding: var(--space-3xs) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.etab td.num { text-align: right; font-family: var(--font-outlier); font-variant-numeric: tabular-nums slashed-zero; }
+.etab tr:last-child td { border-bottom: 0; }
+.out.kept { color: var(--color-cool); background: var(--color-cool-soft); }
+.out.dropped { color: var(--color-muted); background: var(--color-paper-2); border-color: var(--color-rule); }
+
+/* ---------- the accounting: every lane a chip ---------- */
+.lchips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); line-height: 1.2; }
+.lg { font-size: var(--text-xs); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-muted); margin-right: var(--space-2xs); }
+.lchip { display: inline-flex; align-items: baseline; gap: var(--space-xs); font-size: var(--text-xs); line-height: 1.4; color: var(--color-ink-2); background: var(--color-paper-3); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-chip); padding: var(--space-3xs) var(--space-xs); white-space: nowrap; }
+.lchip b { font-family: var(--font-outlier); font-weight: 400; font-variant-numeric: tabular-nums slashed-zero; color: var(--color-cool); }
+.lchip.total { background: var(--color-cool-soft); border-color: var(--color-cool-soft); color: var(--color-ink); }
+.lchip.total b { color: var(--color-cool); }
+
+/* ---------- empty and error ---------- */
+.empty { padding: var(--space-2xl) var(--space-lg); text-align: left; }
+.empty h2 { margin-bottom: var(--space-xs); }
+.empty p { margin-bottom: var(--space-md); color: var(--color-muted); max-width: 56ch; }
+button.btn { position: relative; height: var(--space-xl); padding-inline: var(--space-md); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+button.btn::before { content: ""; position: absolute; inset: -8px; }
+button.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--color-accent); color: var(--color-accent-ink); border: var(--rule-hair) solid var(--color-accent); }
+.btn-primary:hover { background: var(--color-accent-soft); border-color: var(--color-accent-soft); color: var(--color-accent); }
+.btn-quiet { background: var(--color-paper-3); color: var(--color-ink); border: var(--rule-hair) solid var(--color-rule-2); }
+.btn-quiet:hover { border-color: var(--color-muted); }
+
+/* ---------- the detail view ---------- */
+dialog.detail { padding: 0; width: min(1160px, calc(100% - var(--space-2xl))); max-height: 92dvh; overflow: auto; background: var(--color-paper-2); color: var(--color-ink); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-card); }
+dialog.detail::backdrop { background: var(--scrim); }
+.detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-md); padding: var(--space-md) var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.detail-head h2 { font-size: var(--text-2xl); max-width: none; }
+.byline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
+.byline > * + * { border-left: var(--rule-hair) solid var(--color-rule); padding-left: var(--space-sm); }
+.byline .rankline { font-family: var(--font-outlier); font-variant-numeric: tabular-nums slashed-zero; color: var(--color-ink-2); }
+.detail-section { padding: var(--space-md) var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.detail-section:last-child { border-bottom: 0; }
+.detail-section h3 { margin-bottom: var(--space-sm); font-size: var(--text-sm); font-weight: 500; letter-spacing: 0; color: var(--color-muted); max-width: none; }
+.equation { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-xs); }
+.equation .cell { background: var(--color-paper-3); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); padding: var(--space-sm) var(--space-md); min-width: 0; }
+.equation .cell span { display: block; font-size: var(--text-xs); color: var(--color-muted); margin-bottom: var(--space-2xs); }
+.equation .cell b { font-family: var(--font-outlier); font-weight: 500; font-size: var(--text-md); font-variant-numeric: tabular-nums slashed-zero; color: var(--color-ink); overflow-wrap: break-word; }
+.equation .cell.model b { color: var(--color-cool); }
+.equation .cell.final { background: var(--color-cool-soft); border-color: var(--color-cool-soft); }
+.equation .cell.final b { font-size: var(--text-xl); color: var(--color-cool); }
+.plan-line { font-family: var(--font-outlier); font-size: var(--text-sm); font-variant-numeric: tabular-nums slashed-zero; color: var(--color-ink-2); background: var(--color-paper-3); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); padding: var(--space-sm) var(--space-md); margin-bottom: var(--space-sm); overflow-wrap: break-word; }
+.verdict-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-top: var(--space-sm); }
+.verdict-line .net { font-family: var(--font-outlier); font-size: var(--text-sm); font-variant-numeric: tabular-nums slashed-zero; }
+.basis { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); max-width: 78ch; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.steps li { display: grid; grid-template-columns: var(--space-xl) minmax(0, 1fr); gap: var(--space-md); padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); }
+.steps li:first-child { border-top: 0; padding-top: 0; }
+.step-n { font-family: var(--font-outlier); font-size: var(--text-sm); font-variant-numeric: tabular-nums slashed-zero; color: var(--color-muted); padding-top: var(--space-2xs); }
+.step-body p { font-size: var(--text-sm); color: var(--color-ink-2); }
+.step-meta { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-2xs); font-family: var(--font-outlier); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.step-meta .cost { color: var(--color-cool); }
+.step-meta .time { color: var(--color-muted); }
+.record { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, minmax(0, 1fr))); gap: var(--space-sm); margin: 0; }
+.record div { min-width: 0; }
+.record dt { font-size: var(--text-xs); color: var(--color-muted); }
+.record dd { margin: var(--space-3xs) 0 0; font-family: var(--font-outlier); font-size: var(--text-sm); font-variant-numeric: tabular-nums slashed-zero; color: var(--color-ink-2); overflow-wrap: break-word; }
+.record .plain { font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-muted); }
+
+/* ---------- footer ---------- */
+.foot { padding-block: var(--space-lg) var(--space-2xl); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
+.foot p + p { margin-top: var(--space-xs); }
+
+@media (max-width: 60rem) {
+  .readings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--space-lg); }
+  .reading { padding-inline: 0; border-left: 0; }
+  .evidence-grid { grid-template-columns: minmax(0, 1fr); }
+  .count { margin-left: 0; }
+  .mix { margin-left: 0; }  .table-wrap { overflow-x: auto; }
+  .ledger { min-width: 920px; }
+}
+@media (max-width: 40rem) {
+  .head h1 { font-size: var(--text-xl); }
+  .search { min-width: 0; width: 100%; }
+  .field { width: 100%; }
+  .range-field { flex: 1 1 100%; min-width: 0; }
+}
+```
+
+### app.js
+
+32135 bytes, 674 lines
+
+```js
+// Token Radar's dashboard: reads window.RADAR (written beside dashboard/ by main.ts) and renders
+// the ranked board with its held-out evidence and accounting, a farm plan the reader can re-price
+// live, sortable columns, a detail view with the model's arithmetic and the farm plan verbatim
+// from board.json, and a separate view for protocols whose token already trades. No network:
+// every byte it shows arrives in data.js; no fetch, no import, no address.
+(function () {
+  'use strict';
+
+  var DATA = window.RADAR;
+  var app = document.getElementById('screen');
+  var main = document.getElementById('board');
+  var state = {
+    q: '', category: 'all', chain: 'all', tab: 'pre', sort: 'rank', dir: 1, selected: null,
+    plan: DATA ? {
+      deposit: DATA.plan.deposit,
+      drop: DATA.plan.drop_share,
+      weeks: DATA.plan.horizon_weeks,
+      wage: DATA.plan.wage
+    } : null
+  };
+  var bySlug = {};
+  if (DATA) DATA.rows.forEach(function (r) { bySlug[r.slug] = r; });
+
+  // ---------- formatting ----------
+  function fmtUsd(n) {
+    if (n === null || n === undefined || !isFinite(n)) return 'n/a';
+    var sign = n < 0 ? '-' : '';
+    n = Math.abs(n);
+    if (n >= 1e9) return sign + '$' + (n / 1e9).toFixed(2) + 'B';
+    if (n >= 1e6) return sign + '$' + (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return sign + '$' + Math.round(n / 1e3) + 'K';
+    return sign + '$' + Math.round(n);
+  }
+  function fmtCash(n) {
+    if (!isFinite(n)) return 'n/a';
+    var sign = n < 0 ? '-' : '';
+    return sign + '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
+  }
+  function fmtSigned(n) { return (n >= 0 ? '+' : '') + fmtCash(n); }
+  function fmtPct(n) {
+    if (n === null || n === undefined || !isFinite(n)) return 'n/a';
+    return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
+  }
+  function fmtAge(days) {
+    if (days === null || days === undefined) return 'unknown';
+    if (days >= 365) return (days / 365).toFixed(1) + 'y';
+    return Math.max(0, Math.round(days)) + 'd';
+  }
+  function fmtDate(iso) {
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var parts = String(iso).split('-');
+    if (parts.length !== 3) return String(iso);
+    return Number(parts[2]) + ' ' + months[Number(parts[1]) - 1] + ' ' + parts[0];
+  }
+  function fmtMiss(n) { return n.toFixed(1) + 'x'; }
+  function fmtBrier(n) { return n.toFixed(4); }
+  function fmtOdds(n) { return Math.round(n * 100) + '%'; }
+
+  // ---------- tiny DOM builder ----------
+  function el(tag, attrs) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === 'class') node.className = attrs[k];
+        else if (k === 'text') node.textContent = attrs[k];
+        else if (k === 'html') node.innerHTML = attrs[k];
+        else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), attrs[k]);
+        else if (attrs[k] !== null && attrs[k] !== undefined) node.setAttribute(k, attrs[k]);
+      });
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var child = arguments[i];
+      if (child === null || child === undefined) continue;
+      if (Array.isArray(child)) child.forEach(function (c) { if (c) node.appendChild(c); });
+      else if (typeof child === 'string') node.appendChild(document.createTextNode(child));
+      else node.appendChild(child);
+    }
+    return node;
+  }
+
+  // ---------- the farm verdict, re-priced from the reader's plan ----------
+  // The arithmetic stats.ts verdictOf runs, from the row's own bases, so a slider re-prices rows.
+  function rowVerdict(r) {
+    var p = state.plan;
+    var share = p.deposit / (p.deposit + DATA.plan.farmer_pool);
+    var pool = r.implied_value_usd * r.odds * p.drop * share;
+    var gas = (r.tx_one_off + r.tx_per_week * p.weeks) * r.fee_per_tx;
+    var hours = r.hours_one_off + r.hours_per_week * p.weeks;
+    var cost = gas + hours * p.wage;
+    var net = pool - cost;
+    var per = hours > 0 ? net / hours : 0;
+    return {
+      call: net <= 0 ? 'SKIP' : per >= p.wage ? 'FARM' : 'MARGINAL',
+      pool: pool, gas: gas, hours: hours, cost: cost, net: net, per: per
+    };
+  }
+  function planCounts() {
+    var c = { FARM: 0, MARGINAL: 0, SKIP: 0 };
+    DATA.rows.forEach(function (r) { c[rowVerdict(r).call]++; });
+    return c;
+  }
+
+  // ---------- filtering and sorting ----------
+  function matches(r) {
+    if (state.category !== 'all' && (r.category || 'Other') !== state.category) return false;
+    if (state.chain !== 'all' && (r.chains || []).indexOf(state.chain) < 0) return false;
+    var q = state.q.trim().toLowerCase();
+    if (!q) return true;
+    var hay = [r.name, r.slug, r.category || '', (r.chains || []).join(' ')].join(' ').toLowerCase();
+    return hay.indexOf(q) >= 0;
+  }
+  function sortedRows() {
+    var list = DATA.rows.filter(matches);
+    var key = state.sort;
+    return list.sort(function (a, b) {
+      var av, bv;
+      if (key === 'name') { av = a.name.toLowerCase(); bv = b.name.toLowerCase(); }
+      else if (key === 'tvl') { av = a.tvl_usd; bv = b.tvl_usd; }
+      else if (key === 'growth') { av = a.change_7d === null ? -Infinity : a.change_7d; bv = b.change_7d === null ? -Infinity : b.change_7d; }
+      else if (key === 'age') { av = a.age_days === null ? Infinity : a.age_days; bv = b.age_days === null ? Infinity : b.age_days; }
+      else if (key === 'odds') { av = a.odds; bv = b.odds; }
+      else if (key === 'net') { av = rowVerdict(a).net; bv = rowVerdict(b).net; }
+      else if (key === 'implied') { av = a.implied_value_usd; bv = b.implied_value_usd; }
+      else { av = a.rank; bv = b.rank; }
+      if (av < bv) return -state.dir;
+      if (av > bv) return state.dir;
+      return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
+    });
+  }
+
+  // ---------- bar facts and the head readings ----------
+  function reading(value, label, tone) {
+    return el('div', { class: 'reading' + (tone ? ' ' + tone : '') }, el('b', { text: value }), el('span', { text: label }));
+  }
+  function readings(c) {
+    var e = DATA.evidence;
+    var out = document.getElementById('readings');
+    out.textContent = '';
+    [
+      reading(DATA.watchlist_size + '/' + DATA.watchlist_size, 'watchlist protocols ranked'),
+      reading(fmtMiss(e.final_loo) + ' / ' + fmtMiss(e.final_walk), 'held-out miss (flat ' + fmtMiss(e.flat_loo) + ' / ' + fmtMiss(e.flat_walk) + ')', 'cool'),
+      reading(Math.round(e.coverage80.share * 100) + '%', 'priced peers inside the 80% band', 'cool'),
+      reading(String(c.FARM), 'rows pass the wage test', 'accent')
+    ].forEach(function (r) { out.appendChild(r); });
+  }
+  function bar() {
+    var facts = document.getElementById('facts');
+    facts.textContent = '';
+    [
+      el('span', { class: 'chip', text: 'snapshot ' + fmtDate(DATA.as_of) }),
+      el('span', { class: 'chip', text: DATA.model_version }),
+      el('span', { class: 'chip', text: fmtUsd(DATA.floor_usd) + ' TVL floor' }),
+      el('span', { class: 'chip cool', text: 'base ' + DATA.rows[0].base_multiple + 'x mcap/TVL' })
+    ].forEach(function (c) { facts.appendChild(c); });
+    readings(planCounts());
+  }
+
+  // ---------- controls ----------
+  function optionSets() {
+    var all = DATA.rows.concat(DATA.live);
+    return {
+      categories: Array.from(new Set(all.map(function (r) { return r.category || 'Other'; }))).sort(),
+      chains: Array.from(new Set(all.reduce(function (acc, r) { return acc.concat(r.chains || []); }, []))).sort()
+    };
+  }
+  var LIVE_KEYS = { name: 1, tvl: 1, growth: 1, mcap: 1, ratio: 1 };
+  var PRE_KEYS = { rank: 1, name: 1, tvl: 1, growth: 1, age: 1, odds: 1, implied: 1, net: 1 };
+
+  function controls(shown, total, hint) {
+    var sets = optionSets();
+
+    var search = el('input', { type: 'search', id: 'q', placeholder: 'name, slug, category or chain', value: state.q, 'aria-label': 'Search the board' });
+    search.addEventListener('input', function () { state.q = search.value; render(); });
+
+    var cat = el('select', { id: 'category', 'aria-label': 'Filter by category' },
+      el('option', { value: 'all', text: 'All categories' }),
+      sets.categories.map(function (c) { return el('option', { value: c, text: c, selected: c === state.category ? 'selected' : null }); })
+    );
+    cat.addEventListener('change', function () { state.category = cat.value; render(); });
+
+    var ch = el('select', { id: 'chain', 'aria-label': 'Filter by chain' },
+      el('option', { value: 'all', text: 'All chains' }),
+      sets.chains.map(function (c) { return el('option', { value: c, text: c, selected: c === state.chain ? 'selected' : null }); })
+    );
+    ch.addEventListener('change', function () { state.chain = ch.value; render(); });
+
+    var preBtn = el('button', { type: 'button', 'aria-pressed': state.tab === 'pre' ? 'true' : 'false', text: 'Pre-token ' + DATA.board_size, onclick: function () {
+      state.tab = 'pre';
+      if (!PRE_KEYS[state.sort]) { state.sort = 'rank'; state.dir = 1; }
+      render();
+    } });
+    var liveBtn = el('button', { type: 'button', 'aria-pressed': state.tab === 'live' ? 'true' : 'false', text: 'Token already trades ' + DATA.live_size, onclick: function () {
+      state.tab = 'live';
+      if (!LIVE_KEYS[state.sort]) { state.sort = 'mcap'; state.dir = -1; }
+      render();
+    } });
+
+    var count = el('span', { class: 'count', role: 'status', 'aria-live': 'polite', text: shown + ' of ' + total + ' rows' + (hint || '') });
+
+    return el('div', { class: 'controls' },
+      el('div', { class: 'field search' }, search),
+      el('div', { class: 'field' }, cat),
+      el('div', { class: 'field' }, ch),
+      el('div', { class: 'field row' }, el('div', { class: 'tabs', role: 'group', 'aria-label': 'Token status' }, preBtn, liveBtn)),
+      count
+    );
+  }
+
+  // ---------- the plan strip: four sliders that re-price every verdict ----------
+  function setPlan(id, v) {
+    if (id === 'p-deposit') state.plan.deposit = v;
+    else if (id === 'p-drop') state.plan.drop = v / 100;
+    else if (id === 'p-weeks') state.plan.weeks = v;
+    else state.plan.wage = v;
+    updatePlan();
+  }
+  function planStrip() {
+    var p = state.plan;
+    function slider(id, label, min, max, step, value, fmt) {
+      var input = el('input', { type: 'range', id: id, min: String(min), max: String(max), step: String(step), value: String(value), 'aria-label': label });
+      var out = el('output', { for: id, text: fmt(value) });
+      input.addEventListener('input', function () {
+        var v = Number(input.value);
+        out.textContent = fmt(v);
+        setPlan(id, v);
+      });
+      // On release the board re-sorts if the verdict column is the active sort.
+      input.addEventListener('change', function () { render(); });
+      return el('div', { class: 'range-field' },
+        el('label', { for: id, text: label }),
+        el('div', { class: 'range-row' }, input, out)
+      );
+    }
+    var money = function (v) { return '$' + Number(v).toLocaleString('en-US'); };
+    var fields = el('div', { class: 'plan-fields' },
+      slider('p-deposit', 'Deposit', 100, 10000, 100, p.deposit, money),
+      slider('p-drop', 'Share of the drop', 0.5, 10, 0.5, Math.round(p.drop * 1000) / 10, function (v) { return v + '%'; }),
+      slider('p-weeks', 'Horizon', 4, 26, 1, p.weeks, function (v) { return v + ' weeks'; }),
+      slider('p-wage', 'Wage per hour', 10, 100, 5, p.wage, function (v) { return '$' + v + '/h'; })
+    );
+    var mix = el('div', { class: 'mix', id: 'mix', role: 'status', 'aria-live': 'polite' });
+    mixInto(mix, planCounts());
+    return el('div', { class: 'plan' },
+      fields,
+      mix
+    );
+  }
+  function mixInto(node, c) {
+    node.textContent = '';
+    [
+      el('b', { class: 'f', text: String(c.FARM) }), el('span', { text: 'farm' }),
+      el('b', { class: 'm', text: String(c.MARGINAL) }), el('span', { text: 'marginal' }),
+      el('b', { class: 's', text: String(c.SKIP) }), el('span', { text: 'skip' })
+    ].forEach(function (n) { node.appendChild(n); });
+  }
+  // Live updates while a slider is dragged: mix, head reading and every verdict cell in place.
+  function updatePlan() {
+    var c = planCounts();
+    var mix = document.getElementById('mix');
+    if (mix) mixInto(mix, c);
+    readings(c);
+    var cells = document.querySelectorAll('td[data-verdict]');
+    for (var i = 0; i < cells.length; i++) {
+      var cell = cells[i];
+      var row = bySlug[cell.getAttribute('data-verdict')];
+      if (!row) continue;
+      var v = rowVerdict(row);
+      var chip = cell.querySelector('.call');
+      chip.textContent = v.call;
+      chip.className = 'call call-' + v.call.toLowerCase();
+      var net = cell.querySelector('.net');
+      net.textContent = fmtSigned(v.net);
+      net.className = 'net ' + (v.net >= 0 ? 'grow-pos' : 'grow-neg');
+    }
+  }
+
+  // ---------- sortable head ----------
+  function th(key, label, numeric) {
+    var active = state.sort === key;
+    return el('th', { scope: 'col', class: numeric ? 'num' : null, 'aria-sort': active ? (state.dir < 0 ? 'descending' : 'ascending') : 'none' },
+      el('button', { type: 'button', onclick: function () {
+        if (active) state.dir = -state.dir; else { state.sort = key; state.dir = key === 'rank' || key === 'name' ? 1 : -1; }
+        render();
+      } }, label, active ? el('span', { class: 'sort', 'aria-hidden': 'true', text: state.dir < 0 ? '▼' : '▲' }) : null)
+    );
+  }
+
+  // ---------- the ranked board ----------
+  function boardTable() {
+    var list = sortedRows();
+    var head = controls(list.length, DATA.board_size, '. Click a column to sort, a row for its plan.');
+    if (list.length === 0) return el('div', { class: 'panel' }, head, emptyMessage());
+    var tbody = el('tbody');
+    list.forEach(function (r) {
+      var g = r.change_7d;
+      var gClass = g === null ? 'grow-flat' : g > 0 ? 'grow-pos' : g < 0 ? 'grow-neg' : 'grow-flat';
+      var v = rowVerdict(r);
+      var chains = (r.chains || []).slice(0, 2).join(', ') + ((r.chains || []).length > 2 ? ' +' + (r.chains.length - 2) : '');
+      var tr = el('tr', {
+        'aria-selected': state.selected === r.slug ? 'true' : 'false',
+        tabindex: '0',
+        onclick: function () { openDetail(r.slug); },
+        onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(r.slug); } }
+      },
+        el('td', { class: 'num rank' }, el('div', null,
+          el('span', { text: String(r.rank) }),
+          r.rank_lo !== r.rank_hi ? el('span', { class: 'band', text: r.rank_lo + '-' + r.rank_hi }) : null
+        )),
+        el('td', null, el('div', { class: 'name' },
+          el('b', { text: r.name }),
+          el('span', { class: 'sub' },
+            el('span', { class: 'tag ' + (r.watchlist ? 'tag-wl' : 'tag-early'), text: r.watchlist ? 'watchlist' : 'early find' }),
+            el('span', { text: r.category || 'Other' }),
+            el('span', { text: chains || 'chain unlisted' })
+          )
+        )),
+        el('td', { class: 'num', text: fmtUsd(r.tvl_usd) }),
+        el('td', { class: 'num ' + gClass, text: fmtPct(g) }),
+        el('td', { class: 'num' + (r.age_days === null ? ' age-unknown' : ''), text: fmtAge(r.age_days) }),
+        el('td', { class: 'num cool odds' },
+          el('span', { text: fmtOdds(r.odds) }),
+          el('span', { class: 'meter', 'aria-hidden': 'true' }, el('i', { style: 'width:' + Math.round(r.odds * 100) + '%' }))
+        ),
+        el('td', { class: 'num' }, el('div', { class: 'value' },
+          el('b', { text: fmtUsd(r.implied_value_usd) }),
+          el('span', { class: 'band', text: fmtUsd(r.p25) + ' to ' + fmtUsd(r.p75) })
+        )),
+        el('td', { class: 'verdict', 'data-verdict': r.slug },
+          el('span', { class: 'call call-' + v.call.toLowerCase(), text: v.call }),
+          el('span', { class: 'net ' + (v.net >= 0 ? 'grow-pos' : 'grow-neg'), text: fmtSigned(v.net) })
+        )
+      );
+      tbody.appendChild(tr);
+    });
+    return el('div', { class: 'panel' },
+      head,
+      planStrip(),
+      el('div', { class: 'table-wrap' },
+        el('table', { class: 'ledger' },
+          el('thead', null, el('tr', null,
+            th('rank', 'Rank', true), th('name', 'Protocol'), th('tvl', 'TVL', true),
+            th('growth', '7d', true), th('age', 'No token for', true), th('odds', 'Farm odds', true),
+            th('implied', 'Implied value', true), th('net', 'Verdict', true)
+          )),
+          tbody
+        )
+      )
+    );
+  }
+
+  // ---------- protocols whose token already trades ----------
+  function sortedLive() {
+    var list = DATA.live.filter(matches);
+    var key = state.sort;
+    return list.sort(function (a, b) {
+      var av, bv;
+      if (key === 'name') { av = a.name.toLowerCase(); bv = b.name.toLowerCase(); }
+      else if (key === 'tvl') { av = a.tvl_usd; bv = b.tvl_usd; }
+      else if (key === 'growth') { av = a.change_7d === null ? -Infinity : a.change_7d; bv = b.change_7d === null ? -Infinity : b.change_7d; }
+      else if (key === 'ratio') { av = a.mcap_to_tvl === null ? Infinity : a.mcap_to_tvl; bv = b.mcap_to_tvl === null ? Infinity : b.mcap_to_tvl; }
+      else { av = a.mcap_usd === null ? -Infinity : a.mcap_usd; bv = b.mcap_usd === null ? -Infinity : b.mcap_usd; }
+      if (av < bv) return -state.dir;
+      if (av > bv) return state.dir;
+      return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
+    });
+  }
+  function liveTable() {
+    var list = sortedLive();
+    var head = controls(list.length, DATA.live.length);
+    if (list.length === 0) return el('div', { class: 'panel' }, head, emptyMessage());
+    var tbody = el('tbody');
+    list.forEach(function (r) {
+      var g = r.change_7d;
+      var gClass = g === null ? 'grow-flat' : g > 0 ? 'grow-pos' : g < 0 ? 'grow-neg' : 'grow-flat';
+      tbody.appendChild(el('tr', null,
+        el('td', null, el('div', { class: 'name' },
+          el('b', { text: r.name }),
+          el('span', { class: 'sub' },
+            el('span', { class: 'tag tag-live', text: 'already trades' }),
+            el('span', { text: r.category || 'Other' }),
+            el('span', { text: (r.chains || []).join(', ') || 'chain unlisted' })
+          )
+        )),
+        el('td', { class: 'num', text: fmtUsd(r.tvl_usd) }),
+        el('td', { class: 'num ' + gClass, text: fmtPct(g) }),
+        el('td', { class: 'num', text: fmtUsd(r.mcap_usd) }),
+        el('td', { class: 'num cool', text: r.mcap_to_tvl === null ? 'n/a' : r.mcap_to_tvl + 'x' })
+      ));
+    });
+    return el('div', { class: 'panel' },
+      head,
+      el('div', { class: 'table-wrap' },
+        el('table', { class: 'ledger' },
+          el('caption', { class: 'caption', text: 'These already have a token, so market cap is a fact, not a model. Their market cap to TVL ratios are the prices the base multiple is fitted from.' }),
+          el('thead', null, el('tr', null,
+            th('name', 'Protocol'), th('tvl', 'TVL', true),
+            th('growth', '7d', true), th('mcap', 'Market cap', true),
+            th('ratio', 'Mcap/TVL', true)
+          )),
+          tbody
+        )
+      )
+    );
+  }
+
+  // ---------- empty and error ----------
+  function emptyMessage() {
+    return el('div', { class: 'empty' },
+      el('h2', { text: 'No row on the board matches that filter' }),
+      el('p', { text: 'Search, category and chain apply at once. Widen one to bring rows back, or clear them to see all ' + DATA.board_size + '.' }),
+      el('button', { class: 'btn btn-primary', type: 'button', text: 'Clear filters', onclick: function () {
+        state.q = ''; state.category = 'all'; state.chain = 'all'; render();
+      } })
+    );
+  }
+  function errorState() {
+    main.setAttribute('aria-busy', 'false');
+    app.textContent = '';
+    app.appendChild(el('div', { class: 'panel empty' },
+      el('h2', { text: 'The board could not be drawn' }),
+      el('p', { text: 'data.js is missing beside this page. Restore it and reload.' })
+    ));
+  }
+
+  // ---------- the evidence: every term tested, held out ----------
+  function etable(head, rows) {
+    return el('table', { class: 'etab' },
+      el('thead', null, el('tr', null, head.map(function (h, i) {
+        return el('th', { scope: 'col', class: i ? 'num' : null, text: h });
+      }))),
+      el('tbody', null, rows)
+    );
+  }
+  function outcome(i, kept) {
+    var text = i === 0 ? 'baseline' : kept ? 'kept' : 'tested, not kept';
+    return el('td', null, el('span', { class: 'out ' + (i === 0 || kept ? 'kept' : 'dropped'), text: text }));
+  }
+  function evidenceSection() {
+    var e = DATA.evidence;
+    var o = DATA.odds;
+    var m = DATA.model;
+    var r0 = DATA.rows[0];
+
+    var valueRows = e.terms.map(function (t, i) {
+      return el('tr', null,
+        el('td', { text: t.term }),
+        el('td', { class: 'num', text: fmtMiss(t.loo) }),
+        el('td', { class: 'num', text: fmtMiss(t.walk) }),
+        outcome(i, t.kept)
+      );
+    });
+    var oddsRows = o.terms.map(function (t, i) {
+      return el('tr', null,
+        el('td', { text: t.term }),
+        el('td', { class: 'num', text: fmtBrier(t.loo) }),
+        el('td', { class: 'num', text: fmtBrier(t.walk) }),
+        outcome(i, t.kept)
+      );
+    });
+
+    return el('section', { class: 'panel section' },
+      el('h2', { text: 'How implied value is computed' }),
+      el('div', { class: 'formula' },
+        el('span', { html: '<b>implied</b> = round( tvl_usd × <span class="k">base</span> × <span class="k">size</span> × <span class="k">age</span> × <span class="k">growth</span> ): ' +
+          '<span class="k">base</span> ' + r0.base_multiple + 'x, the median market cap to TVL of ' + e.n_comps + ' priced peers; ' +
+          '<span class="k">size</span> = exp(' + e.size_slope + ' × (log tvl_usd − ' + e.size_center + ')); ' +
+          '<span class="k">age</span> = ' + m.maturity_floor + ' + min(age_days, ' + m.maturity_days + ')/' + m.maturity_days + ' × ' + m.maturity_range + '; ' +
+          '<span class="k">growth</span> = 1 + clamp(change_7d, ' + m.growth_floor + ', ' + m.growth_cap + ')/100 × ' + e.growth_weight })
+      ),
+      el('div', { class: 'evidence-grid' },
+        el('div', { class: 'ecard' },
+          el('h3', { text: 'The value model, held out' }),
+          etable(['Term', 'Leave-one-out', 'Walk-forward', 'Outcome'], valueRows)
+        ),
+        el('div', { class: 'ecard' },
+          el('h3', { text: 'The odds model, held out' }),
+          etable(['Term', 'Ten-fold', 'Walk-forward', 'Outcome'], oddsRows)
+        )
+      )
+    );
+  }
+
+  // ---------- the protocol accounting: every record placed once ----------
+  function accountingSection() {
+    var groups = [];
+    var totals = {};
+    DATA.lanes.forEach(function (l) {
+      if (!totals[l.group]) { totals[l.group] = 0; groups.push(l.group); }
+      totals[l.group] += l.count;
+    });
+    var chips = [];
+    groups.forEach(function (g) {
+      chips.push(el('span', { class: 'lg', text: g + ' ' + totals[g] }));
+      DATA.lanes.filter(function (l) { return l.group === g; }).forEach(function (l) {
+        chips.push(el('span', { class: 'lchip' }, el('b', { text: String(l.count) }), el('span', { text: l.label })));
+      });
+    });
+    chips.push(el('span', { class: 'lchip total' },
+      el('b', { text: String(DATA.protocol_count) }),
+      el('span', { text: 'placed in a lane: the lanes are disjoint and sum to the snapshot' })));
+
+    var checks = el('div', { class: 'pills tight' }, DATA.checks.map(function (c) {
+      return el('span', { class: 'pill' + (c.ok ? '' : ' bad') },
+        el('span', { class: 'tick', 'aria-hidden': 'true', text: c.ok ? '✓' : '×' }),
+        el('b', { text: c.label }),
+        el('span', { text: c.detail }));
+    }));
+
+    return el('section', { class: 'panel section' },
+      el('h2', { text: 'Where every protocol went' }),
+      el('p', { class: 'sub', text: 'All 40 watchlist protocols plus the largest pre-token protocols below the TVL floor. The ' + DATA.protocol_count + ' records split into lanes that never overlap, so coverage is counted, not claimed.' }),
+      el('div', { class: 'lchips' }, chips),
+      checks
+    );
+  }
+
+  // ---------- the detail view ----------
+  var dialog = el('dialog', { class: 'detail', id: 'detail', 'aria-labelledby': 'detail-title' });
+  dialog.addEventListener('close', function () { state.selected = null; });
+
+  // The farm plan arrives verbatim from board.json; split the action from its stated cost and time.
+  function splitStep(s) {
+    var at = s.indexOf(' Cost: ');
+    if (at < 0) return { text: s, cost: '', time: '' };
+    var rest = s.slice(at + 7);
+    var tAt = rest.indexOf('. Time: ');
+    if (tAt < 0) return { text: s.slice(0, at), cost: rest.replace(/\.$/, ''), time: '' };
+    return { text: s.slice(0, at), cost: rest.slice(0, tAt), time: rest.slice(tAt + 8).replace(/\.$/, '') };
+  }
+  function eqCell(label, value, model, final) {
+    return el('div', { class: 'cell' + (model ? ' model' : '') + (final ? ' final' : '') },
+      el('span', { text: label }), el('b', { text: value }));
+  }
+  function record(term, value) {
+    return el('div', null, el('dt', { text: term }), el('dd', { text: value }));
+  }
+
+  function openDetail(slug) {
+    var row = bySlug[slug];
+    if (!row) return;
+    state.selected = slug;
+    var v = rowVerdict(row);
+    var p = state.plan;
+    var e = DATA.evidence;
+
+    var steps = row.farm_steps.map(function (s, i) {
+      var part = splitStep(s);
+      return el('li', null,
+        el('span', { class: 'step-n', text: String(i + 1) }),
+        el('div', { class: 'step-body' },
+          el('p', { text: part.text }),
+          (part.cost || part.time) ? el('div', { class: 'step-meta' },
+            part.cost ? el('span', { class: 'cost', text: part.cost }) : null,
+            part.time ? el('span', { class: 'time', text: part.time }) : null
+          ) : null
+        )
+      );
+    });
+
+    dialog.textContent = '';
+    dialog.appendChild(el('div', { class: 'detail-head' },
+      el('div', null,
+        el('h2', { id: 'detail-title', text: row.name }),
+        el('div', { class: 'byline' },
+          el('span', { class: 'rankline', text: 'rank ' + row.rank + ' of ' + DATA.board_size }),
+          el('span', { text: row.category || 'Other' }),
+          el('span', { text: (row.chains || []).join(', ') || 'chain unlisted' }),
+          el('span', { class: 'tag ' + (row.watchlist ? 'tag-wl' : 'tag-early'), text: row.watchlist ? 'watchlist' : 'early find' })
+        )
+      ),
+      el('button', { class: 'btn btn-quiet', type: 'button', 'aria-label': 'Close the detail view', text: 'Close', onclick: function () { dialog.close(); } })
+    ));
+
+    dialog.appendChild(el('section', { class: 'detail-section' },
+      el('h3', { text: 'How this figure is made' }),
+      el('div', { class: 'equation' },
+        eqCell('TVL', fmtUsd(row.tvl_usd), false, false),
+        eqCell('Base multiple', '×' + row.base_multiple, true, false),
+        eqCell('Size curve', '×' + row.size_multiplier, true, false),
+        eqCell('Age credit', '×' + row.maturity_multiplier, true, false),
+        eqCell('Growth', '×' + row.growth_multiplier, true, false),
+        eqCell('Implied value', fmtUsd(row.implied_value_usd), true, true)
+      ),
+      el('p', { class: 'basis', text: 'TVL, the seven-day change and the listing date go in; base, size, age and growth come out, each kept only because it lowered the held-out miss: ' + fmtMiss(e.final_loo) + ' / ' + fmtMiss(e.final_walk) + ' against ' + fmtMiss(e.flat_loo) + ' / ' + fmtMiss(e.flat_walk) + ' flat.' })
+    ));
+
+    dialog.appendChild(el('section', { class: 'detail-section' },
+      el('h3', { text: 'The farm verdict at your plan' }),
+      el('div', { class: 'plan-line', text: 'Deposit ' + fmtCash(p.deposit) + ', drop ' + Math.round(p.drop * 1000) / 10 + '%, horizon ' + p.weeks + ' weeks, wage ' + fmtCash(p.wage) + '/h.' }),
+      el('div', { class: 'equation' },
+        eqCell('Farm odds', fmtOdds(row.odds), true, false),
+        eqCell('Pool to you', fmtCash(v.pool), true, false),
+        eqCell('Gas over horizon', fmtCash(v.gas), false, false),
+        eqCell('Hours over horizon', v.hours.toFixed(2) + ' h', false, false),
+        eqCell('Cost', fmtCash(v.cost), false, false),
+        eqCell('Net', fmtSigned(v.net), false, true)
+      ),
+      el('p', { class: 'basis', text: 'Your share is the deposit against ' + fmtCash(DATA.plan.farmer_pool) + ' of capital chasing the same drop, times the drop’s slice of the implied value. FARM clears your wage per hour, MARGINAL is net positive, SKIP otherwise. Odds price this verdict only, never the implied value.' }),
+      el('p', { class: 'verdict-line' },
+        el('span', { class: 'call call-' + v.call.toLowerCase(), text: v.call }),
+        el('span', { class: 'net ' + (v.net >= 0 ? 'grow-pos' : 'grow-neg'), text: fmtSigned(v.net) + ' over ' + p.weeks + ' weeks, ' + fmtCash(v.per) + ' per hour' })
+      )
+    ));
+
+    dialog.appendChild(el('section', { class: 'detail-section' },
+      el('h3', { text: 'Farm plan, with what each step costs and how long it takes' }),
+      el('ol', { class: 'steps' }, steps)
+    ));
+
+    dialog.appendChild(el('section', { class: 'detail-section' },
+      el('h3', { text: 'Where it could land' }),
+      el('div', { class: 'equation' },
+        eqCell('p10', fmtUsd(row.p10), true, false),
+        eqCell('p25', fmtUsd(row.p25), true, false),
+        eqCell('p75', fmtUsd(row.p75), true, false),
+        eqCell('p90', fmtUsd(row.p90), true, false),
+        eqCell('Rank band', row.rank_lo + ' to ' + row.rank_hi, true, true)
+      ),
+      el('p', { class: 'basis', text: 'Two hundred seeded refits of the same model on the same peers: the band is the fit’s own uncertainty, not a launch forecast.' })
+    ));
+
+    dialog.appendChild(el('section', { class: 'detail-section' },
+      el('h3', { text: 'Snapshot record' }),
+      el('dl', { class: 'record' },
+        record('Seven-day change', fmtPct(row.change_7d)),
+        record('Listed', row.listed_at ? fmtDate(row.listed_at) : 'unknown'),
+        record('No token for', fmtAge(row.age_days)),
+        record('Market cap', 'none on record'),
+        record('Slug', row.slug),
+        el('div', { style: 'grid-column: 1 / -1' }, el('dt', { text: 'What no market cap means' }),
+          el('dd', { class: 'plain', text: 'DefiLlama carries no token for this protocol, which is not proof that none exists.' }))
+      )
+    ));
+
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    var closeBtn = dialog.querySelector('.detail-head button');
+    if (closeBtn) closeBtn.blur();
+  }
+
+  // ---------- render ----------
+  function render() {
+    if (!DATA) return;
+    var active = document.activeElement;
+    var keepId = active && active.id ? active.id : null;
+    var keepPos = null;
+    if (active && typeof active.selectionStart === 'number') keepPos = active.selectionStart;
+    main.setAttribute('aria-busy', 'false');
+    app.textContent = '';
+    app.appendChild(accountingSection());
+    app.appendChild(evidenceSection());
+    if (state.tab === 'live') app.appendChild(liveTable());
+    else app.appendChild(boardTable());
+    if (state.selected && !dialog.open) openDetail(state.selected);
+    if (keepId) {
+      var again = document.getElementById(keepId);
+      if (again) {
+        again.focus();
+        if (keepPos !== null && typeof again.setSelectionRange === 'function') {
+          try { again.setSelectionRange(keepPos, keepPos); } catch (e) { /* a field that cannot hold a caret */ }
+        }
+      }
+    }
+  }
+
+  if (!DATA) { errorState(); return; }
+  bar();
+  [
+    el('p', { text: 'Sealed snapshot as of ' + fmtDate(DATA.as_of) + ', from DefiLlama. ' + DATA.model_version + ' scores every row on this board.' }),
+    el('p', { text: 'Implied value is this board’s own claim, not a prediction of any token launch, and never a make.fun statement.' })
+  ].forEach(function (p) { document.getElementById('foot').appendChild(p); });
+  document.body.appendChild(dialog);
+  render();
+})();
+```
+
+### base.css
+
+2007 bytes, 18 lines
+
+```css
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 25%, transparent); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight, 700); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { max-width: 20ch; font-size: var(--text-display); } h2 { max-width: 30ch; font-size: var(--text-section); } h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; }
+p { margin: 0; text-wrap: pretty; }
+p:not([class]) { max-width: 65ch; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
+.num, td.num { font-variant-numeric: tabular-nums; }
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; --gap-columns: 16px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+@media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+```
+
+### index.html
+
+1673 bytes, 35 lines
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar: pre-token protocols ranked by implied value</title>
+<meta name="description" content="A ranked board of DeFi protocols with no token on record, priced by a model fitted and held-out tested on the snapshot’s own live tokens, with a costed farm plan per row.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+<header class="bar">
+  <div class="container bar-in">
+    <a class="brand" href="#board" aria-label="Token Radar, down to the board">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="brand-text">
+        <h1 class="wordmark">Token Radar</h1>
+        <span class="tagline">Ranked by what a token would be worth</span>
+      </span>
+    </a>
+    <div class="facts" id="facts" aria-label="Snapshot facts"></div>
+  </div>
+</header>
+<main class="container" id="board" tabindex="-1" aria-busy="true">
+  <div class="head">
+    <div class="readings" id="readings" aria-label="Board coverage"></div>
+  </div>
+  <noscript><p class="lede">The rows are built by this page’s script; with scripting off there is no board to draw. Implied value is TVL times a base multiple fitted on the snapshot’s own live tokens, times a size curve, time with no token and a small weight on the seven-day change, each kept only because it lowered the miss on held-out peers.</p></noscript>
+  <div id="screen"></div>
+</main>
+<footer class="container foot" id="foot"></footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+```
+
+### tokens.css
+
+2129 bytes, 23 lines
+
+```css
+:root {
+  color-scheme: dark;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-2xs: 0.6875rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(17% 0.008 250); --color-paper-2: oklch(21% 0.009 250); --color-paper-3: oklch(13.5% 0.007 250);
+  --color-ink: oklch(95% 0.005 250); --color-ink-2: oklch(83% 0.008 250); --color-muted: oklch(71% 0.01 250);
+  --color-rule: oklch(31% 0.01 250); --color-rule-2: oklch(42% 0.012 250);
+  --color-accent: oklch(82% 0.15 80); --color-accent-ink: oklch(18% 0.04 75); --color-accent-soft: oklch(29% 0.05 80); --color-focus: oklch(82% 0.15 80);
+  --color-cool: oklch(77% 0.12 245); --color-cool-soft: oklch(29% 0.05 245);
+  --color-ok: oklch(76% 0.15 150); --color-ok-soft: oklch(24.5% 0.03 150); --color-bad: oklch(70% 0.17 25); --color-bad-soft: oklch(24.5% 0.035 25);
+  --font-display: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --radius-card: 10px; --radius-pill: 6px; --radius-chip: 4px; --rule-hair: 1px;
+  --shadow-card: none;
+  --tracking-display: -0.03em; --display-weight: 500;
+  --scrim: color-mix(in oklab, var(--color-paper) 86%, transparent);
+}
+```

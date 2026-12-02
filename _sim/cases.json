@@ -1,0 +1,38 @@
+{
+  "note": "Internal pairwise simulation of the make.fun judge. Verbatim prompt in prompt.txt (RULES L45-60). Both label orders per opponent, score 0.5+0.1*margin per call, game = mean of two calls, rate = mean over games (RULES L61). Shots-only for both sides: rival dossier text is source_withheld, so showing our source would asymmetrize the panel.",
+  "ours": [
+    "C:/Users/HP/makefun/radar-repo/screenshots/1-board.jpg",
+    "C:/Users/HP/makefun/radar-repo/screenshots/2-detail.jpg",
+    "C:/Users/HP/makefun/radar-repo/screenshots/3-filtered.jpg"
+  ],
+  "opponents": [
+    { "id": "kiencx", "rank": 1, "judge": 966767, "shots": [
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/kiencx.png",
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/kiencx-img1.png",
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/kiencx-img2.png" ] },
+    { "id": "kevin", "rank": 1, "judge": 966767, "shots": [
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/kevin.png",
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/kevin-img1.png",
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/kevin-img2.png" ] },
+    { "id": "beni-1997", "rank": 1, "judge": 966767, "shots": [
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/beni.png",
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/beni-img1.png",
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/beni-img2.png" ] },
+    { "id": "nous-tree", "rank": 4, "judge": 965989, "shots": [
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/nous.png",
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/nous-img1.png",
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/nous-img2.png" ] },
+    { "id": "nyx77", "rank": 5, "judge": 964424, "shots": [
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/nyx77.png",
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/nyx77-img1.png",
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/nyx77-img2.png" ] },
+    { "id": "starter-house2", "rank": null, "judge": null, "shots": [
+      "C:/Users/HP/makefun/radar-kit/token-radar-01-kit/starter/screenshots/1-board.png",
+      "C:/Users/HP/makefun/radar-kit/token-radar-01-kit/starter/screenshots/2-detail.png",
+      "C:/Users/HP/makefun/radar-kit/token-radar-01-kit/starter/screenshots/3-filtered.png" ] },
+    { "id": "ourprior", "rank": null, "judge": 916145, "shots": [
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/ourprior.png",
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/ourprior-img1.png",
+      "C:/Users/HP/AppData/Local/Temp/opencode/covers/ourprior-img2.png" ] }
+  ]
+}

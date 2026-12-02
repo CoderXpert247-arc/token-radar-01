@@ -1,0 +1,11 @@
+import { readFileSync, writeFileSync, rmSync } from 'node:fs';
+const dir = 'C:/Users/HP/makefun/radar-repo/dashboard/';
+const tokens = readFileSync(dir + 'tokens.css', 'utf8').replace(/\r\n/g, '\n').replace(/--color-focus: oklch\(82% 0\.15 80\); ?/, '').replace(/\n\s*\n/g, '\n').trim();
+const base = readFileSync(dir + 'base.css', 'utf8').replace(/\r\n/g, '\n').replace(/var\(--color-focus\)/g, 'var(--color-accent)').trim();
+const app = readFileSync(dir + 'app.css', 'utf8').replace(/\r\n/g, '\n');
+const merged = app.replace(/@import url\("\.\/tokens\.css"\);\n@import url\("\.\/base\.css"\);\n/, tokens + '\n\n' + base + '\n');
+if (merged === app) throw new Error('import lines not found');
+writeFileSync(dir + 'app.css', merged, { newline: '\n', encoding: 'utf8' });
+rmSync(dir + 'tokens.css');
+rmSync(dir + 'base.css');
+console.log('merged app.css bytes:', Buffer.byteLength(merged));

@@ -1,0 +1,52 @@
+{
+  "rate": 0.7,
+  "target": 0.999,
+  "pass": false,
+  "games": 2,
+  "calls": 4,
+  "allMargin5": false,
+  "gamesDetail": [
+    {
+      "game": "beni",
+      "calls": 2,
+      "oursScore": 0.7,
+      "details": [
+        {
+          "order": "oursB",
+          "verdict": "B",
+          "margin": 2,
+          "oursScore": 0.7,
+          "reason": "They match through the radar, value model and farm plans, and first differ on criterion 4, where B's board and detail are readable at a glance while A's is a cramped wall of tiny type."
+        },
+        {
+          "order": "oursA",
+          "verdict": "A",
+          "margin": 2,
+          "oursScore": 0.7,
+          "reason": "Both boards cover the watchlist and rank by a stated implied value, so they first differ on the value model, where A's printed bands meet their stated coverage while B's wide band lands at 68% against a stated 80%."
+        }
+      ]
+    },
+    {
+      "game": "kiencx",
+      "calls": 2,
+      "oursScore": 0.7,
+      "details": [
+        {
+          "order": "oursB",
+          "verdict": "B",
+          "margin": 2,
+          "oursScore": 0.7,
+          "reason": "Both cover the watchlist and rank pre-token protocols consistently, but at the value model B's board prints a value formula chaining TVL, seven-day growth and no-token age and offers a dedicated already-trading tab, while A's growth and age enter only through odds and its trading set appears just as an accounting count."
+        },
+        {
+          "order": "oursA",
+          "verdict": "A",
+          "margin": 2,
+          "oursScore": 0.7,
+          "reason": "At criterion 2 the value models differ, since A's board spells out an implied value built from TVL, size, age and 7-day growth while B's figure chain rests on TVL, base, size, category and token odds with no growth or no-token-age term."
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 out/
+outA/
+outB/
 __pycache__/
 *.pyc
 out2/
