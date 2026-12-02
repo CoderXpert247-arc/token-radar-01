@@ -6,7 +6,7 @@
 //   data.js       the dashboard's whole dataset as window.RADAR, so the page needs no network
 //   dashboard/    the page (index.html, app.css, app.js), copied byte for byte
 //   screenshots/  the three judged views, copied byte for byte
-//   dossier.json  what buildDossier writes from dashboard/ and screenshots/ — written last, so the
+//   dossier.json  what buildDossier writes from dashboard/ and screenshots/, written last, so the
 //                 scorer's own rebuild of /output compares byte for byte against it
 //
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:

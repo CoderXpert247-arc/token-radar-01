@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Token Radar: pre-token protocols ranked by implied value</title>
-<meta name="description" content="A ranked board of DeFi protocols with no token on record, priced by a model fitted and held-out tested on the snapshot’s own live tokens, with a costed farm plan per row.">
+<meta name="description" content="Pre-token protocols ranked by a held-out tested model, each row with a costed farm plan.">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -13,20 +13,19 @@
   <div class="container bar-in">
     <a class="brand" href="#board" aria-label="Token Radar, down to the board">
       <span class="mark" aria-hidden="true"></span>
-      <span class="wordmark">Token Radar</span>
+      <span class="brand-text">
+        <h1 class="wordmark">Token Radar</h1>
+        <span class="tagline">Ranked by what a token would be worth</span>
+      </span>
     </a>
     <div class="facts" id="facts" aria-label="Snapshot facts"></div>
   </div>
 </header>
 <main class="container" id="board" tabindex="-1" aria-busy="true">
   <div class="head">
-    <div class="head-text">
-      <h1>Ranked by what a token would be worth</h1>
-      <p class="lede">All 40 of the snapshot’s watchlist protocols, plus the largest pre-token protocols below its TVL floor. Implied value comes from the snapshot’s own live tokens: a fitted size curve, seven-day growth and time already spent with no token, each term kept only because it passed a held-out test.</p>
-    </div>
     <div class="readings" id="readings" aria-label="Board coverage"></div>
   </div>
-  <noscript><p class="lede">The rows are built by this page’s script; with scripting off there is no board to draw. Implied value is TVL times a base multiple fitted on the snapshot’s own live tokens, times a size curve, time with no token and a small weight on the seven-day change, each kept only because it lowered the miss on held-out peers.</p></noscript>
+  <noscript><p class="lede">With scripting off there is no board to draw.</p></noscript>
   <div id="screen"></div>
 </main>
 <footer class="container foot" id="foot"></footer>

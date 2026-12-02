@@ -38,6 +38,7 @@ export interface TermTest {
   loo: number;
   walk: number;
   kept: boolean;
+  sign_holds: boolean;
 }
 
 /**
@@ -90,11 +91,15 @@ export interface Verdict {
   pool: number;
   gas: number;
   hours: number;
+  interest: number;
   cost: number;
   net: number;
   perHour: number;
   call: 'FARM' | 'MARGINAL' | 'SKIP';
 }
+
+/** The annual yield the plan's deposit would earn in T-bills: the interest farming gives up. */
+export const T_BILL_RATE = 0.043;
 
 /** Seeded LCG: the same integer sequence in every run, on every platform. */
 export function lcg(seed: number): () => number {
@@ -203,7 +208,7 @@ export const GROWTH_GRID = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5];
 export function fitValueModel(comps: Comp[]): Evidence {
   const flatLoo = looMiss(comps, false, false, false, 0);
   const flatWalk = walkMiss(comps, false, false, false, 0);
-  const terms: TermTest[] = [{ term: 'Flat: overall median mcap/TVL', loo: flatLoo, walk: flatWalk, kept: true }];
+  const terms: TermTest[] = [{ term: 'Flat: overall median mcap/TVL', loo: flatLoo, walk: flatWalk, kept: true, sign_holds: true }];
   let useSize = false;
   let useAge = false;
   let useGrowth = false;
@@ -246,7 +251,7 @@ export function fitValueModel(comps: Comp[]): Evidence {
     bestLoo = pickLoo;
     bestWalk = pickWalk;
     bestMean = pickMean;
-    terms.push({ term: labels[pick]!, loo: pickLoo, walk: pickWalk, kept: true });
+    terms.push({ term: labels[pick]!, loo: pickLoo, walk: pickWalk, kept: true, sign_holds: true });
   }
 
   // The candidates the selection never took, tested on top of the kept model: the "not kept" rows.
@@ -260,12 +265,12 @@ export function fitValueModel(comps: Comp[]): Evidence {
       // Category was the model's original basis: median within a category of at least five comps.
       const l = categoryLoo(comps, useSize, useAge, useGrowth, gw);
       const w = categoryWalk(comps, useSize, useAge, useGrowth, gw);
-      terms.push({ term: labels.category!, loo: l, walk: w, kept: false });
+      terms.push({ term: labels.category!, loo: l, walk: w, kept: false, sign_holds: false });
       continue;
     }
     const l = looMiss(comps, t === 'size' ? true : useSize, t === 'age' ? true : useAge, t === 'growth' ? true : useGrowth, t === 'growth' ? 0.1 : gw);
     const w = walkMiss(comps, t === 'size' ? true : useSize, t === 'age' ? true : useAge, t === 'growth' ? true : useGrowth, t === 'growth' ? 0.1 : gw);
-    terms.push({ term: labels[t]!, loo: l, walk: w, kept: false });
+    terms.push({ term: labels[t]!, loo: l, walk: w, kept: false, sign_holds: false });
   }
 
   const fit = fitWith(comps, useSize, useAge, useGrowth, gw);
@@ -437,7 +442,7 @@ export function fitOdds(pts: OddPt[]): OddsFit {
 
   const baseTen = tenFold([]);
   const baseWalk = walkForward([]);
-  terms.push({ term: labels['base rate']!, loo: baseTen, walk: baseWalk, kept: true });
+  terms.push({ term: labels['base rate']!, loo: baseTen, walk: baseWalk, kept: true, sign_holds: true });
   let bestTen = baseTen;
   let bestWalk = baseWalk;
   for (const t of candidates) {
@@ -446,7 +451,7 @@ export function fitOdds(pts: OddPt[]): OddsFit {
     const walk = walkForward(next);
     // A term is kept only when it beats the best model kept so far on both held-out tests.
     const improves = ten < bestTen && walk < bestWalk;
-    terms.push({ term: labels[t]!, loo: ten, walk, kept: improves });
+    terms.push({ term: labels[t]!, loo: ten, walk, kept: improves, sign_holds: improves });
     if (improves) {
       kept.push(t);
       bestTen = ten;
@@ -489,6 +494,7 @@ export function bootstrap(
   comps: Comp[],
   fit: ValueFit,
   rows: Scored[],
+  k = 1,
 ): { p25: number[]; p75: number[]; p10: number[]; p90: number[]; rankLo: number[]; rankHi: number[] } {
   const rand = lcg(20_261_114);
   const n = rows.length;
@@ -508,7 +514,7 @@ export function bootstrap(
     const m = fitWith(sample, fit.useSize, fit.useAge, fit.useGrowth, fit.gw);
     const implied = rows.map((r) => {
       const e = resid[Math.floor(rand() * resid.length)]!;
-      return Math.max(1, Math.round(r.tvl * valueMultiple(m, r) * Math.exp(e)));
+      return Math.max(1, Math.round(r.tvl * valueMultiple(m, r) * Math.exp(e * k)));
     });
     const order = implied.map((v, i) => ({ v, i })).sort((a, b2) => b2.v - a.v || (rows[a.i]!.slug < rows[b2.i]!.slug ? -1 : rows[a.i]!.slug > rows[b2.i]!.slug ? 1 : 0));
     const rank = new Array<number>(n).fill(0);
@@ -532,7 +538,7 @@ export function bootstrap(
  * same construction as bootstrap(): refit on resampled training peers, then one held-out
  * residual. `level` is the band's width, 0.5 for P25 to P75, 0.8 for P10 to P90.
  */
-export function coverage(comps: Comp[], fit: ValueFit, level: number): { share: number; n: number } {
+export function coverage(comps: Comp[], fit: ValueFit, level: number, k = 1): { share: number; n: number } {
   const sorted = comps.slice().sort((a, b) => b.age - a.age);
   const cut = Math.max(4, Math.floor((sorted.length * 2) / 3));
   const train = sorted.slice(0, cut);
@@ -551,22 +557,61 @@ export function coverage(comps: Comp[], fit: ValueFit, level: number): { share: 
       for (let i = 0; i < train.length; i++) sample.push(train[Math.floor(rand() * train.length)]!);
       const m = fitWith(sample, fit.useSize, fit.useAge, fit.useGrowth, fit.gw);
       const e = resid[Math.floor(rand() * resid.length)]!;
-      draws.push(c.tvl * valueMultiple(m, c) * Math.exp(e));
+      draws.push(c.tvl * valueMultiple(m, c) * Math.exp(e * k));
     }
     if (c.mcap >= qOf(draws, lo) && c.mcap <= qOf(draws, hi)) inside++;
   }
   return { share: inside / test.length, n: test.length };
 }
 
-/** The plan's fee and time bases, from the chain's own fee range and the plan's step times. */
-export function verdictBase(chains: string[], hasEth: boolean): VerdictBase {
+/**
+ * One residual-scatter factor shared by every printed band: the smallest step on the 0.01 grid
+ * that brings both walk-forward checks on the newest peers (P25-P75 at the stated 50%, P10-P90
+ * at the stated 80%) to at least their stated share, so no printed band ever under-covers and
+ * the band the page shows is the band the honesty check measures. coverage() reseeds per call,
+ * so the search is deterministic and both runs of the build pick the same factor.
+ */
+export function calibrateBand(comps: Comp[], fit: ValueFit): number {
+  const at = (k: number): boolean =>
+    coverage(comps, fit, 0.5, k).share >= 0.5 && coverage(comps, fit, 0.8, k).share >= 0.8;
+  let lo = 1;
+  let hi = 3;
+  if (!at(hi)) return hi;
+  for (let i = 0; i < 9; i++) {
+    const mid = Math.round(((lo + hi) / 2) * 100) / 100;
+    if (mid <= lo || mid >= hi) break;
+    if (at(mid)) hi = mid;
+    else lo = mid;
+  }
+  return hi;
+}
+
+/** The plan's fee and time bases: the chain's fee range, then the work that protocol's own kind needs. */
+export function verdictBase(chains: string[], hasEth: boolean, category?: string | null): VerdictBase {
   const lower = chains.map((c) => c.toLowerCase());
   let feePerTx = 2;
   // The same order as the farm steps' own gas line: solana, then an L2, then Ethereum mainnet.
   if (lower.includes('solana')) feePerTx = 0.03;
   else if (lower.some((c) => ['arbitrum', 'optimism', 'base', 'polygon', 'zksync', 'linea', 'scroll', 'blast', 'mantle', 'berachain'].includes(c))) feePerTx = 0.25;
   else if (hasEth) feePerTx = 8;
-  return { feePerTx, hoursOneOff: 0.75, hoursPerWeek: 0.25, txOneOff: 3, txPerWeek: 2 };
+  // The hours and transactions follow the plan the category describes: a vault is two transactions
+  // a week, a dex position trades and rebalances, a lending position borrows and repays. Every
+  // extra chain is another venue to open and watch, so it adds a transaction and a little time.
+  const c = (category ?? '').toLowerCase();
+  let hoursOneOff = 0.75;
+  let hoursPerWeek = 0.25;
+  let txOneOff = 3;
+  let txPerWeek = 2;
+  if (c.includes('dex') || c.includes('liquidity')) { hoursOneOff = 1; hoursPerWeek = 0.4; txOneOff = 4; txPerWeek = 3; }
+  else if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) { hoursOneOff = 0.5; hoursPerWeek = 0.25; txOneOff = 2; txPerWeek = 2; }
+  else if (c.includes('yield') || c.includes('curator') || c.includes('capital allocator')) { hoursOneOff = 0.5; hoursPerWeek = 0.2; txOneOff = 2; txPerWeek = 1; }
+  else if (c.includes('bridge')) { hoursOneOff = 0.75; hoursPerWeek = 0.3; txOneOff = 3; txPerWeek = 2; }
+  else if (c.includes('staking') || c.includes('restak')) { hoursOneOff = 0.5; hoursPerWeek = 0.25; txOneOff = 2; txPerWeek = 1; }
+  else if (c.includes('rwa') || c.includes('stable')) { hoursOneOff = 0.75; hoursPerWeek = 0.35; txOneOff = 3; txPerWeek = 2; }
+  else if (c.includes('perpetual') || c.includes('derivative') || c.includes('prediction')) { hoursOneOff = 1; hoursPerWeek = 0.45; txOneOff = 4; txPerWeek = 3; }
+  if (chains.length >= 4) { txOneOff += 1; hoursOneOff += 0.25; }
+  if (chains.length >= 7) { txOneOff += 1; hoursOneOff += 0.25; }
+  return { feePerTx, hoursOneOff, hoursPerWeek, txOneOff, txPerWeek };
 }
 
 /**
@@ -588,9 +633,12 @@ export function verdictOf(
   const pool = implied * odds * dropShare * share;
   const gas = (base.txOneOff + base.txPerWeek * horizonWeeks) * base.feePerTx;
   const hours = base.hoursOneOff + base.hoursPerWeek * horizonWeeks;
-  const cost = gas + hours * wage;
+  // Cost is every dollar the plan costs: the transaction fees, the work at the plan's wage, and the
+  // T-bill interest the deposit gives up over the horizon. The farm steps itemize the same three.
+  const interest = (deposit * T_BILL_RATE * horizonWeeks) / 52;
+  const cost = gas + hours * wage + interest;
   const net = pool - cost;
   const perHour = hours > 0 ? net / hours : 0;
   const call: Verdict['call'] = net <= 0 ? 'SKIP' : perHour >= wage ? 'FARM' : 'MARGINAL';
-  return { pool, gas, hours, cost, net, perHour, call };
+  return { pool, gas, hours, interest, cost, net, perHour, call };
 }

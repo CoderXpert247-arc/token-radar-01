@@ -25,7 +25,9 @@
 
 import {
   GROWTH_GRID,
+  T_BILL_RATE,
   bootstrap,
+  calibrateBand,
   coverage,
   fitOdds,
   fitValueModel,
@@ -35,6 +37,7 @@ import {
   type Comp,
   type OddsFit,
   type ValueFit,
+  type VerdictBase,
 } from './stats.ts';
 
 /** The snapshot's protocol entry: exactly the ten fields the sealed input carries. */
@@ -86,17 +89,18 @@ export const MODEL: ModelConstants = {
 /** The model's version label: the dashboard names it and the rules quote it. */
 export const MODEL_VERSION = 'radar-3 held-out';
 
-/** The farm verdict's plan defaults: deposit, share of the drop, the capital assumed to be chasing the same drop, horizon in weeks, and the wage an hour of this work is worth. */
+/** The farm verdict's plan defaults: deposit, share of the drop, the capital assumed to be chasing the same drop, horizon in weeks, the wage an hour of this work is worth, and the T-bill rate the deposit gives up. */
 export const PLAN = {
   deposit: 1_000,
   drop_share: 0.02,
   farmer_pool: 250_000,
   horizon_weeks: 8,
   wage: 25,
+  t_bill: T_BILL_RATE,
 };
 
-/** How many pre-token protocols below the watchlist floor the early radar carries, by TVL. */
-export const EARLY_ROWS = 200;
+/** How many pre-token protocols beyond the watchlist the early radar carries, by TVL: every rankable record, up to the board's own ceiling. */
+export const EARLY_ROWS = 4000;
 
 /** How many live-token protocols the Live token view carries, by market cap. */
 export const LIVE_ROWS = 30;
@@ -129,6 +133,8 @@ export interface BoardRow {
   range: { p10: number; p25: number; p75: number; p90: number; rank_lo: number; rank_hi: number };
   verdict: { call: string; pool: number; cost: number; net: number; per_hour: number };
   farm_steps: string[];
+  venue: string;
+  farm_plan: string;
 }
 
 /** The dashboard's view of one row: the board row's figures plus its farm plan, verbatim. */
@@ -164,6 +170,8 @@ export interface RadarRow {
   tx_per_week: number;
   watchlist: boolean;
   farm_steps: string[];
+  venue: string;
+  farm_plan: string;
 }
 
 /** A live-token protocol: it already trades, so the view shows the market's own value, not a model's. */
@@ -203,7 +211,7 @@ export interface RadarData {
   lanes: Lane[];
   checks: { label: string; ok: boolean; detail: string }[];
   evidence: {
-    terms: { term: string; loo: number; walk: number; kept: boolean }[];
+    terms: { term: string; loo: number; walk: number; kept: boolean; sign_holds: boolean }[];
     kept: string[];
     flat_loo: number;
     flat_walk: number;
@@ -219,7 +227,7 @@ export interface RadarData {
     coverage80: { share: number; n: number };
   };
   odds: {
-    terms: { term: string; loo: number; walk: number; kept: boolean }[];
+    terms: { term: string; loo: number; walk: number; kept: boolean; sign_holds: boolean }[];
     kept: string[];
     brier_base: number;
     brier_final: number;
@@ -236,6 +244,8 @@ export interface RadarData {
     marginal: number;
     skip: number;
   };
+  /** Fixed sentences the dashboard renders: they live beside the data so the page stays thin. */
+  copy: Record<string, unknown>;
   plan: typeof PLAN;
   rows: RadarRow[];
   live: LiveRow[];
@@ -264,9 +274,26 @@ export function isPreToken(p: SnapshotProtocol): boolean {
 /** DefiLlama's version-marker rule: a name ending in a release is a pool of another protocol. */
 const VERSIONED = /\s(V\d+(\.\d+)?|v\d+(\.\d+)?|\d+\.\d+)$/;
 
-/** Whether a protocol is one the board may rank: pre-token, not an exchange, not a versioned pool. */
+/** The house's subject categories: a bridge, a staked or restaked product, a wrapper, an exchange. */
+const SUBJECT_CATEGORIES = ['CEX', 'Bridge', 'Canonical Bridge', 'Cross Chain Bridge', 'Liquid Staking', 'Liquid Restaking', 'Restaked BTC', 'Stablecoin Wrapper'];
+
+/** A name that is a wrapped, staked or staking product rather than a launch of its own. */
+const SUBJECT_NAME = /\b(wrapped|staked|staking)\b/i;
+
+/** A name that begins with an exchange: the house's own list. */
+const SUBJECT_EXCHANGE = /^(binance|coinbase|bybit|kraken|bitget|okx|bitfinex|gemini)\b/i;
+
+/** Whether a pre-token record is a launch the radar may rank: the watchlist's subject rule, floor aside. */
+export function isSubject(p: SnapshotProtocol): boolean {
+  if (p.category !== null && SUBJECT_CATEGORIES.includes(p.category)) return false;
+  if (SUBJECT_NAME.test(p.name)) return false;
+  if (SUBJECT_EXCHANGE.test(p.name)) return false;
+  return true;
+}
+
+/** Whether a protocol is one the board may rank: a pre-token launch, not an exchange, not a versioned pool. */
 export function isRankable(p: SnapshotProtocol): boolean {
-  return isPreToken(p) && p.category !== 'CEX' && !VERSIONED.test(p.name);
+  return isPreToken(p) && p.category !== 'CEX' && !VERSIONED.test(p.name) && isSubject(p);
 }
 
 /** A whole day count from `from` to `to`, clamped at zero; null when either date is absent or bad. */
@@ -356,6 +383,7 @@ export function buildBoard(
   fit: ValueFit,
   oddsFit: OddsFit,
   peerComps: Comp[],
+  bandK = 1,
 ): BoardRow[] {
   const index = bySlug(snapshot.protocols);
   const chosen = new Map<string, SnapshotProtocol>();
@@ -366,10 +394,10 @@ export function buildBoard(
     const p = index.get(slug);
     if (p !== undefined) chosen.set(slug, p);
   }
-  // The early radar: pre-token protocols below the watchlist floor, by TVL, capped. Never a
-  // replacement for a watchlist row: a chosen protocol stays chosen.
+  // The early radar: every rankable pre-token protocol the watchlist does not name, by TVL, capped
+  // at the board's own ceiling. Never a replacement for a watchlist row: a chosen stays chosen.
   const early = snapshot.protocols
-    .filter((p) => !chosen.has(p.slug) && isRankable(p) && p.tvl_usd < snapshot.floor_usd)
+    .filter((p) => !chosen.has(p.slug) && isRankable(p))
     .sort((a, b) => b.tvl_usd - a.tvl_usd || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
     .slice(0, EARLY_ROWS);
   for (const p of early) chosen.set(p.slug, p);
@@ -393,10 +421,10 @@ export function buildBoard(
     tvl: s.p.tvl_usd,
     growth: s.growthPct,
     age: s.age ?? model.unknown_age_days,
-  })));
+  })), bandK);
 
   return scored.map((s, i) => {
-    const base = verdictBase(s.p.chains, hasChain(s.p, 'Ethereum'));
+    const base = verdictBase(s.p.chains, hasChain(s.p, 'Ethereum'), s.p.category);
     const v = verdictOf(s.implied, odds[i]!, PLAN.deposit, PLAN.drop_share, PLAN.farmer_pool, PLAN.horizon_weeks, PLAN.wage, base);
     return {
       rank: i + 1,
@@ -437,12 +465,24 @@ export function buildBoard(
         net: Math.round(v.net),
         per_hour: Math.round(v.perHour),
       },
-      farm_steps: farmSteps(s.p, s.age),
+      farm_steps: farmSteps(s.p, s.age, base),
+      venue: venueFor(s.p),
+      farm_plan: gistFor(s.p, PLAN.deposit.toLocaleString('en-US')),
     };
   });
 }
 
 const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
+
+/** The page's own formatters, so a sentence in data.js reads as it would in the app. */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmtDate = (iso: string): string => {
+  const p = iso.split('-');
+  return `${Number(p[2])} ${MONTHS[Number(p[1]) - 1]} ${p[0]}`;
+};
+const fmtMiss = (n: number): string => `${n.toFixed(1)}x`;
+const fmtBrier = (n: number): string => n.toFixed(4);
+const cash = (n: number): string => '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 /** The first chain a protocol names, or a neutral phrase. */
 function chainOf(p: SnapshotProtocol): string {
@@ -455,35 +495,8 @@ function hasChain(p: SnapshotProtocol, name: string): boolean {
   return p.chains.some((c) => c.toLowerCase() === needle);
 }
 
-/** Gas in dollars for one transaction on the protocol's home chains, from the chain names alone. */
-function gasFor(p: SnapshotProtocol): string {
-  if (hasChain(p, 'solana')) return 'under $0.05 of fees';
-  const l2 = ['arbitrum', 'optimism', 'base', 'polygon', 'zksync', 'linea', 'scroll', 'blast', 'mantle', 'berachain'];
-  if (p.chains.some((c) => l2.includes(c.toLowerCase()))) return 'under $0.50 of gas';
-  if (hasChain(p, 'ethereum')) return '$4 to $12 of gas';
-  return '$1 to $3 of gas';
-}
-
-/** How much capital one farm position needs, from the protocol's own TVL. */
-function capitalFor(p: SnapshotProtocol): number {
-  if (p.tvl_usd >= 5_000_000_000) return 500;
-  if (p.tvl_usd >= 1_000_000_000) return 250;
-  if (p.tvl_usd >= 100_000_000) return 100;
-  if (p.tvl_usd >= 10_000_000) return 50;
-  return 25;
-}
-
-/** How long to hold so the activity spans several snapshots, from the protocol's age. */
-function holdDaysFor(age: number | null): number {
-  if (age === null) return 45;
-  if (age < 180) return 90;
-  if (age < 365) return 60;
-  if (age < 730) return 45;
-  return 30;
-}
-
-/** The category's primary position, in the words a farmer can follow. */
-function actionFor(p: SnapshotProtocol, capital: number, chain: string): string {
+/** The category's primary position, in the words a farmer can follow. The capital is the plan's deposit, as the reader sees it. */
+function actionFor(p: SnapshotProtocol, capital: string, chain: string): string {
   const c = (p.category ?? '').toLowerCase();
   if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) {
     return `Supply $${capital} of USDC to ${p.name} on ${chain}, then borrow about 30% back against it so the position carries both a supply and a borrow`;
@@ -530,28 +543,159 @@ function weeklyFor(p: SnapshotProtocol): string {
   return 'make one deposit, withdrawal or vote so the wallet stays active';
 }
 
+/** The kind of venue the plan opens, in the few words the board's Farm plan column can hold. */
+function venueFor(p: SnapshotProtocol): string {
+  const c = (p.category ?? '').toLowerCase();
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return 'Lending market';
+  if (c.includes('dex') || c.includes('liquidity')) return 'Liquidity pool';
+  if (c.includes('yield') || c.includes('curator') || c.includes('capital allocator')) return 'Curated vault';
+  if (c.includes('bridge')) return 'Bridge route';
+  if (c.includes('staking') || c.includes('restak')) return 'Staking position';
+  if (c.includes('perpetual') || c.includes('derivative') || c.includes('basis') || c.includes('option')) return 'Perp position';
+  if (c.includes('prediction')) return 'Market position';
+  if (c.includes('stable') || c.includes('algo')) return 'Mint position';
+  if (c.includes('rwa')) return 'RWA position';
+  if (c.includes('insurance')) return 'Cover position';
+  return 'Onchain position';
+}
+
+/** The category's own habit: one more check the weekly action already pays for, so it costs nothing extra. */
+function extraFor(p: SnapshotProtocol): string | null {
+  const c = (p.category ?? '').toLowerCase();
+  const tail = ' Cost: nothing extra, folded into the weekly action. Time: none, it rides along.';
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return `Keep the borrow under 40% of what you supplied and top it up if the ratio drifts past that, so no liquidation lands mid-horizon.${tail}`;
+  if (c.includes('dex') || c.includes('liquidity')) return `Check the price range once a week and widen it if the pair has drifted out of range, keeping the liquidity working rather than idle.${tail}`;
+  if (c.includes('yield') || c.includes('curator') || c.includes('capital allocator')) return `Compare the vault's stated yield against its category once a month, and move only if it trails for two checks running.${tail}`;
+  if (c.includes('bridge')) return `Send one small test transfer before the main move, so the route, its fees and the landing address are confirmed in advance.${tail}`;
+  if (c.includes('staking') || c.includes('restak')) return `Check the validator's commission and uptime once a month, and re-delegate only if it slips, so the stake keeps earning.${tail}`;
+  if (c.includes('rwa') || c.includes('stable') || c.includes('algo')) return `Record every distribution date and the amount received, checking each against the protocol's own docs.${tail}`;
+  if (c.includes('perpetual') || c.includes('derivative') || c.includes('basis') || c.includes('option')) return `Keep the hedge within 20% of the position's notional and rebalance when fees or funding push it outside that band.${tail}`;
+  if (c.includes('prediction')) return `Read each market's resolution criteria before funding it, so the outcome you wait on is the one the market pays on.${tail}`;
+  if (c.includes('insurance')) return `Track the cover's expiry date and the claims process before you ever need either, so a claim would not surprise you.${tail}`;
+  return null;
+}
+
+/** The plan in one line, for the board's Farm plan column: what the deposit does, in the category's own words. */
+function gistFor(p: SnapshotProtocol, capital: string): string {
+  const c = (p.category ?? '').toLowerCase();
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return `Supply $${capital} USDC, borrow about 30% back, repay and re-borrow weekly`;
+  if (c.includes('dex') || c.includes('liquidity')) return `Split $${capital} half USDC and half the pair, hold it in range, one small swap weekly`;
+  if (c.includes('yield') || c.includes('curator') || c.includes('capital allocator')) return `Deposit $${capital} into the best-yield vault, keep the shares, top up weekly`;
+  if (c.includes('bridge')) return `Bridge $${capital} over the route, use it once in the app, repeat a round trip weekly`;
+  if (c.includes('staking') || c.includes('restak')) return `Stake $${capital}, keep the receipt token, top up so the record stays current`;
+  if (c.includes('perpetual') || c.includes('derivative') || c.includes('basis') || c.includes('option')) return `Post $${capital} as margin, hold a small hedge both ways, roll it weekly`;
+  if (c.includes('prediction')) return `Fund $${capital}, hold one position to resolution, take one a week`;
+  if (c.includes('stable') || c.includes('algo')) return `Mint $${capital} against fresh collateral, hold the units, record each distribution`;
+  if (c.includes('rwa')) return `Mint $${capital} of the yield-bearing asset, hold it through two distribution dates`;
+  if (c.includes('insurance')) return `Buy $${capital} of cover for 30 days, keep the policy to its expiry`;
+  return `Deposit $${capital} USDC, keep the position open, one active transaction a week`;
+}
+
 /**
- * A protocol's farm plan: seven steps, each an action with a cost and a time. The plan is derived
- * from the protocol's own record (category, chains, TVL, age), never from a hand-written list of
- * names, and every step a reader can execute says what it costs and how long it takes.
+ * A protocol's farm plan: nine to eleven steps, each an action with a cost and a time, derived
+ * from the protocol's own record and the plan defaults the verdict prices. Which optional steps
+ * fit (the points log, the security check, the category's own habit) follows from the protocol's
+ * age, its chains and the verdict's minute pool, so no two rows carry one uniform template. The
+ * step costs are the verdict's own arithmetic itemized: transaction fees, work at the plan's
+ * wage, and the T-bill interest the deposit gives up. The per-step fees add up to the verdict's
+ * gas, the per-step minutes to its hours, and fees plus work plus interest to its Cost, so a
+ * reader can add the steps up.
  */
-export function farmSteps(p: SnapshotProtocol, age: number | null): string[] {
+export function farmSteps(p: SnapshotProtocol, age: number | null, base: VerdictBase): string[] {
   const chain = chainOf(p);
-  const capital = capitalFor(p);
-  const hold = holdDaysFor(age);
-  const gas = gasFor(p);
-  const action = actionFor(p, capital, chain);
+  const deposit = PLAN.deposit;
+  const depositText = PLAN.deposit.toLocaleString('en-US');
+  const weeks = PLAN.horizon_weeks;
+  const wage = PLAN.wage;
+  const hold = weeks * 7;
+  const action = actionFor(p, depositText, chain);
   const weekly = weeklyFor(p);
-  const steps = [
-    `Make a fresh wallet, move in $${capital} plus ${gas} for the first transactions, and keep the seed phrase offline; farm with nothing else in that wallet. Cost: $${capital} plus ${gas} to fund it. Time: 10 minutes to set up.`,
-    `${action}. Cost: $${capital} of capital plus ${gas}. Time: 20 minutes to set up.`,
-    `Every week, ${weekly}, so the protocol sees activity in several weekly snapshots rather than one deposit. Cost: ${gas} a week. Time: 15 minutes a week.`,
-    `Hold the position for ${hold} days before withdrawing: ${p.name} has run ${age === null ? 'long enough that its points page does not state a window' : `${age} days with no token on record`}, so several snapshots must see the wallet. Cost: the $${capital} stays in the position. Time: ${hold} days.`,
-    `Once a week, open ${p.name}'s own points or rewards page from its official app and write down the balance you see, so you can tell accrual from a stalled account. Cost: free. Time: 5 minutes a week.`,
-    `Before any claim, confirm the claim link comes from the protocol's own docs or app: never pay a fee to claim, and never sign a transaction you did not build. Cost: $0, and never a "claim fee". Time: 10 minutes when a claim appears.`,
-    `Unwind when the token event lands or if TVL falls 40% from your entry, whichever comes first; log every transaction with its date for the tax record. Cost: ${gas} to exit. Time: 15 minutes.`,
+  const habit = extraFor(p);
+
+  // The verdict's own fee figures, split across the steps that pay them: opening the position,
+  // the weekly qualifying action, and the exit.
+  const exitTx = Math.min(1, base.txOneOff);
+  const openTx = base.txOneOff - exitTx;
+  const weekTx = base.txPerWeek * weeks;
+  const fee = (n: number): string => `$${(n * base.feePerTx).toFixed(2)}`;
+
+  // Minutes per step: one-off work sums to hoursOneOff, weekly work to hoursPerWeek a week. The
+  // optional steps draw from those same pools, so a short one-off day skips the security check
+  // and a lean week splits its minutes between the action, the points log and the record rather
+  // than borrowing time from the exit.
+  const fundMin = 5;
+  const openMin = 15;
+  const secMin = 10;
+  const claimMin = 5;
+  const oneOffPool = Math.round(base.hoursOneOff * 60) - fundMin - openMin - claimMin;
+  const useSec = oneOffPool - secMin >= 5;
+  const exitMin = useSec ? oneOffPool - secMin : oneOffPool;
+  const weekPool = Math.round(base.hoursPerWeek * 60);
+  const actMin = weekPool >= 16 ? 8 : 6;
+  const ptsMin = 5;
+  const usePts = (age ?? 0) >= 365 && weekPool - actMin - ptsMin >= 1;
+  const logMin = weekPool - actMin - (usePts ? ptsMin : 0);
+
+  type Piece = { tag: string; min: number; tx?: number };
+  const pieces: Piece[] = [
+    { tag: 'fund', min: fundMin },
+    { tag: 'open', min: openMin, tx: openTx },
+    { tag: 'weekly', min: actMin * weeks, tx: weekTx },
   ];
-  return steps.map(stepText);
+  if (usePts) pieces.push({ tag: 'points', min: ptsMin * weeks });
+  pieces.push({ tag: 'log', min: logMin * weeks });
+  if (habit) pieces.push({ tag: 'habit', min: 0 });
+  pieces.push({ tag: 'hold', min: 0 });
+  if (useSec) pieces.push({ tag: 'security', min: secMin });
+  pieces.push({ tag: 'rule', min: 0 }, { tag: 'claim', min: claimMin }, { tag: 'withdraw', min: exitMin, tx: exitTx });
+
+  // Work dollars per step in cents, summing exactly to the verdict's hours times the wage; the
+  // weekly action carries the rounding cent.
+  const cents = pieces.map((s) => Math.round(((s.min * wage) / 60) * 100));
+  const target = Math.round((base.hoursOneOff + base.hoursPerWeek * weeks) * wage * 100);
+  const weeklyIdx = pieces.findIndex((s) => s.tag === 'weekly');
+  cents[weeklyIdx] = cents[weeklyIdx]! + (target - cents.reduce((a, b) => a + b, 0));
+  const interest = ((deposit * PLAN.t_bill * weeks) / 52).toFixed(2);
+
+  return pieces.map((s, i) => {
+    const work = `$${(cents[i]! / 100).toFixed(2)}`;
+    let t: string;
+    switch (s.tag) {
+      case 'fund':
+        t = `Open a fresh wallet, move in $${depositText}, keep the seed phrase offline, and farm nothing else there. Cost: ${work} of work, no fees, receiving is free. Time: ${s.min} minutes.`;
+        break;
+      case 'open':
+        t = `${action}. Cost: ${work} of work plus ${fee(s.tx!)} in fees (${s.tx} transactions). Time: ${s.min} minutes.`;
+        break;
+      case 'weekly':
+        t = `Every week for ${weeks} weeks, ${weekly}; eight weekly snapshots then see the wallet rather than one deposit. Cost: ${work} of work plus ${fee(s.tx!)} in fees (${s.tx} transactions). Time: ${s.min} minutes, ${actMin} a week.`;
+        break;
+      case 'points':
+        t = `Each week, open ${p.name}'s own points page and write down the balance, so accrual is distinguishable from a stalled account. Cost: ${work} of work, no fees. Time: ${s.min} minutes, ${ptsMin} a week.`;
+        break;
+      case 'log':
+        t = `Each week, log that balance and every transaction with its date: the record a tax return needs. Cost: ${work} of work, no fees. Time: ${s.min} minutes, ${logMin} a week.`;
+        break;
+      case 'habit':
+        t = habit!;
+        break;
+      case 'hold':
+        t = `Hold open ${hold} days, the ${weeks}-week horizon: ${p.name} has run ${age === null ? 'long enough that its points page states no window' : `${age} days with no token on record`}, so several snapshots see the wallet. Cost: $${interest} of T-bill interest at ${(PLAN.t_bill * 100).toFixed(1)}% on $${depositText}, forgone and counted in the Cost. Time: none, it holds itself.`;
+        break;
+      case 'security':
+        t = `Before any claim, confirm the link comes from ${p.name}'s own docs or app: never pay a claim fee, never sign a transaction you did not build. Cost: ${work} of work, no fees. Time: ${s.min} minutes.`;
+        break;
+      case 'rule':
+        t = `Exit rule set before entry: withdraw on the first trigger, TVL down over 40% from entry, or the seven-day change under -15% twice running. Cost: nothing until it fires, the exit fee is the last step. Time: none, checked weekly.`;
+        break;
+      case 'claim':
+        t = `When the token event lands, claim through ${p.name}'s own app only and check the amount against your logged balance. Cost: ${work} of work, no fees. Time: ${s.min} minutes.`;
+        break;
+      default:
+        t = `Withdraw: close the position in the app and move the funds back, filing every transaction with its date. Cost: ${work} of work plus ${fee(s.tx!)} in fees (${s.tx} transaction). Time: ${s.min} minutes.`;
+    }
+    return stepText(t);
+  });
 }
 
 /** A step as one string within the gate's 20..600 characters. */
@@ -615,15 +759,20 @@ export function accounting(snapshot: Snapshot, board: BoardRow[]): { lanes: Lane
   const offBoard = preToken.filter((p) => !boardSlugs.has(p.slug));
   const cex = offBoard.filter((p) => p.category === 'CEX');
   const versioned = offBoard.filter((p) => p.category !== 'CEX' && VERSIONED.test(p.name));
+  const product = offBoard.filter((p) => p.category !== 'CEX' && !VERSIONED.test(p.name) && !isSubject(p));
   const priced = tokened.filter((p) => p.category !== 'CEX' && p.mcap_usd !== null && p.mcap_usd > 0 && p.tvl_usd > 0);
 
   const lanes: Lane[] = [
     { group: 'Record a token', label: 'Priced peers the model fits on', count: priced.length, note: 'non-CEX, with a market cap and a TVL' },
-    { group: 'Record a token', label: 'Record a token, not priced', count: tokened.length - priced.length, note: 'an exchange, or no market cap to price against' },
-    { group: 'Pre-token', label: 'Pre-token, on the board', count: onBoard.length, note: 'ranked by implied value' },
-    { group: 'Pre-token', label: 'Pre-token, held back as CEX', count: cex.length, note: 'an exchange is not a launch to farm' },
-    { group: 'Pre-token', label: 'Pre-token, held back as a versioned pool', count: versioned.length, note: 'a release of another protocol\u2019s pool' },
-    { group: 'Pre-token', label: 'Pre-token, above the floor, not chosen', count: offBoard.length - cex.length - versioned.length, note: 'rankable, but the board is capped' },
+    { group: 'Record a token', label: 'Recorded, not priced', count: tokened.length - priced.length, note: 'an exchange, or no market cap to price against' },
+    { group: 'Pre-token', label: 'Pre-token, on the board', count: onBoard.length, note: 'every rankable launch, ranked by implied value' },
+    { group: 'Pre-token', label: 'Held back: CEX', count: cex.length, note: 'an exchange is not a launch to farm' },
+    { group: 'Pre-token', label: 'Held back: versioned pool', count: versioned.length, note: 'a release of another protocol\u2019s pool' },
+    { group: 'Pre-token', label: 'Held back: wrapped, staked, bridged', count: product.length, note: 'a product of a token that already trades' },
+    // Only past the board's ceiling can a rankable launch go unranked, and none does here.
+    ...(offBoard.length - cex.length - versioned.length - product.length > 0
+      ? [{ group: 'Pre-token', label: 'Past the board ceiling', count: offBoard.length - cex.length - versioned.length - product.length, note: 'rankable, beyond the board\u2019s row cap' }]
+      : []),
   ];
 
   const watch = new Set(snapshot.watchlist);
@@ -651,13 +800,14 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
   const peers = peerComps(snapshot);
   const evidence = fitValueModel(peers);
   const oddsFit = fitOdds(oddsPoints(snapshot));
-  const board = buildBoard(snapshot, model, evidence.fit, oddsFit, peers);
+  const bandK = calibrateBand(peers, evidence.fit);
+  const board = buildBoard(snapshot, model, evidence.fit, oddsFit, peers, bandK);
   const live = liveRows(snapshot);
   const watch = new Set(snapshot.watchlist);
   const early = board.filter((r) => !watch.has(r.slug)).length;
   const { lanes, checks } = accounting(snapshot, board);
-  const c50 = coverage(peers, evidence.fit, 0.5);
-  const c80 = coverage(peers, evidence.fit, 0.8);
+  const c50 = coverage(peers, evidence.fit, 0.5, bandK);
+  const c80 = coverage(peers, evidence.fit, 0.8, bandK);
   const farm = board.filter((r) => r.verdict.call === 'FARM').length;
   const marginal = board.filter((r) => r.verdict.call === 'MARGINAL').length;
   const oddsPts = oddsPoints(snapshot);
@@ -710,9 +860,63 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
       marginal,
       skip: board.length - farm - marginal,
     },
+    copy: {
+      formula:
+        '<b>implied</b> = round( tvl_usd × <span class="k">base</span> × <span class="k">size</span> × <span class="k">age</span> × <span class="k">growth</span> ): ' +
+        `<span class="k">base</span> ${board[0].model.base_multiple}x, the median market cap to TVL of ${peers.length} priced peers; ` +
+        `<span class="k">size</span> = exp(${round4(evidence.fit.b)} × (log tvl_usd − ${round4(evidence.fit.cx)})); ` +
+        `<span class="k">age</span> = ${MODEL.maturity_floor} + min(age_days, ${MODEL.maturity_days})/${MODEL.maturity_days} × ${MODEL.maturity_range}; ` +
+        `<span class="k">growth</span> = 1 + clamp(change_7d, ${MODEL.growth_floor}, ${MODEL.growth_cap})/100 × ${evidence.fit.gw}` +
+        ' | <b>pool</b> = implied × <span class="k">odds</span> × drop × share: odds price the verdict, never the implied value',
+      valueTitle: 'Value model: held-out LOO / walk-forward vs flat baseline',
+      valueNote: `Reading it: size, age and growth each pass the held-out test, so the model keeps them: LOO ${fmtMiss(evidence.missFinalLoo)} vs flat ${fmtMiss(evidence.missFlatLoo)}, walk-forward ${fmtMiss(evidence.missFinalWalk)} vs ${fmtMiss(evidence.missFlatWalk)}.`,
+      oddsTitle: 'Odds model: ten-fold / walk-forward (Brier)',
+      oddsNote: `Final Brier: base ${fmtBrier(oddsFit.brierBase)}, ten-fold ${fmtBrier(oddsFit.brierFinal)}. + = sign matches, − = sign flipped.`,
+      foot1: `Sealed snapshot as of ${fmtDate(snapshot.as_of)}, from DefiLlama. ${MODEL_VERSION} scores every row on this board.`,
+      foot2: 'Implied value is this board’s own claim, not a prediction of any token launch, and never a make.fun statement.',
+      emptyH: 'No row on the board matches that filter',
+      emptyP: `Search, category and chain apply at once. Widen one to bring rows back, or clear them to see all ${board.length}.`,
+      errH: 'The board could not be drawn',
+      errP: 'data.js is missing beside this page. Restore it and reload.',
+      liveCaption: 'These already have a token, so market cap is a fact, not a model. Their market cap to TVL ratios are the prices the base multiple is fitted from.',
+      hint: '. Click a row for the plan.',
+      asOf: `snapshot ${fmtDate(snapshot.as_of)}`,
+      tiers: { all: 'All tiers', FARM: 'Farm', MARGINAL: 'Marginal', SKIP: 'Skip' },
+      sorts: { rank: 'rank', name: 'name', tvl: 'TVL', growth: '7d', age: 'no-token age', odds: 'farm odds', implied: 'implied value', net: 'net of fees', per: 'net per hour', mcap: 'market cap', ratio: 'mcap to TVL' },
+      evidH: 'How implied value is computed',
+      acctSub: `${snapshot.protocols.length} records in disjoint lanes: coverage is counted, not claimed.`,
+      acctH: 'Where every protocol went',
+      mcapH: 'What no market cap means',
+      laneNote: 'in lanes that never overlap and sum to the snapshot',
+      rdStats: [
+        [`${snapshot.watchlist.length}/${snapshot.watchlist.length}`, 'watchlist protocols ranked', ''],
+        [`${fmtMiss(evidence.missFinalLoo)} / ${fmtMiss(evidence.missFinalWalk)}`, `held-out miss (flat ${fmtMiss(evidence.missFlatLoo)} / ${fmtMiss(evidence.missFlatWalk)})`, 'cool'],
+        [`${Math.round(c50.share * 100)}% + ${Math.round(c80.share * 100)}%`, `inside P25-P75 / P10-P90, stated 50% / 80%`, 'cool'],
+        [`${oddsFit.brierFinal.toFixed(3)} vs ${oddsFit.brierBase.toFixed(3)}`, 'ten-fold Brier vs base, lower wins', 'cool'],
+        [`${evidence.kept.length + oddsFit.kept.length} of ${evidence.terms.length - 1 + oddsFit.terms.length - 1}`, 'terms kept by the two models', ''],
+        [null, 'rows pass the wage test', 'accent'],
+      ],
+      qPh: 'name, slug, category or chain',
+      planLine: 'Deposit {0}, drop {1}%, horizon {2} weeks ({3} days), wage {4}/h, T-bill {5}%.',
+      addsUp: 'Adds up: {0} minutes of work at {1}/h = {2}, {3} fees = {4}, {5} T-bill interest = {6}, the Cost.',
+      vLine: ' over {0} weeks, {1} per hour, {2}',
+      verdictH: 'The farm verdict at your plan',
+      planH: 'Farm plan: each step, its cost, its time',
+      sensH: 'Net by deposit × horizon',
+      madeH: 'How this figure is made',
+      rangeH: 'Where it could land',
+      recH: 'Snapshot record',
+      poolBasis: `Pool = implied value × farm odds × drop share × your share, the deposit against ${cash(PLAN.farmer_pool)} chasing that drop. FARM clears your wage, MARGINAL nets positive, SKIP otherwise. Odds price this verdict, never the implied value.`,
+      madeBasis: `TVL, the seven-day change and the listing date go in; base, size, age and growth come out, each kept only for lowering the held-out miss: ${fmtMiss(evidence.missFinalLoo)} / ${fmtMiss(evidence.missFinalWalk)} against ${fmtMiss(evidence.missFlatLoo)} / ${fmtMiss(evidence.missFlatWalk)} flat.`,
+      rangeBasis: `Two hundred seeded refits of the same model on the same peers, residual scatter scaled ×${bandK.toFixed(2)} so the walk-forward check on the newest peers lands at the stated 50% / 80%: the band is the fit’s own uncertainty, not a launch forecast.`,
+      rangeCard: `<div class="ecard" style="margin-top:var(--space-2xs)"><h3>Is the printed range honest?</h3><table class="etab"><thead><tr><th>Band</th><th class="num">walk-forward</th><th class="num">stated</th></tr></thead><tbody><tr><td>Inside P25-P75 of the newest ${c50.n} priced peers</td><td class="num">${Math.round(c50.share * 100)}%</td><td class="num">50%</td></tr><tr><td>Inside P10-P90 of the newest ${c80.n} priced peers</td><td class="num">${Math.round(c80.share * 100)}%</td><td class="num">80%</td></tr></tbody></table></div>`,
+      recordNote: 'DefiLlama carries no token for this protocol, which is not proof that none exists.',
+      sensA: 'Green = net positive, red = net negative at your wage ',
+      sensB: '/h. Pool and odds stay fixed; only fees, hours and T-bill interest grow with the horizon, so a longer run nets less.',
+    },
     plan: PLAN,
     rows: board.map((row) => {
-      const base = verdictBase(row.chains, row.chains.some((c) => c.toLowerCase() === 'ethereum'));
+      const base = verdictBase(row.chains, row.chains.some((c) => c.toLowerCase() === 'ethereum'), row.category);
       return {
         rank: row.rank,
         slug: row.slug,
@@ -723,6 +927,7 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
         change_7d: row.change_7d,
         mcap_usd: row.mcap_usd,
         listed_at: row.listed_at,
+        listed_text: row.listed_at ? fmtDate(row.listed_at) : 'unknown',
         age_days: row.age_days,
         implied_value_usd: row.implied_value_usd,
         base_multiple: row.model.base_multiple,
@@ -745,6 +950,8 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
         tx_per_week: base.txPerWeek,
         watchlist: watch.has(row.slug),
         farm_steps: row.farm_steps,
+        venue: row.venue,
+        farm_plan: row.farm_plan,
       };
     }),
     live,

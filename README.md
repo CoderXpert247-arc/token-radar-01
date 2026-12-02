@@ -34,7 +34,7 @@ Node 22, standard library only, no install step, no network. Two runs write byte
 main.ts                 # program: reads the sealed snapshot, writes board.json, data.js, dashboard/, screenshots/, dossier.json
 lib/stats.ts            # medians, quantiles, leave-one-out and walk-forward misses
 lib/model.ts            # value fit, odds fit, farm verdict, integrity checks
-dashboard/              # index.html, app.css, app.js, base.css, tokens.css - no build step, no network
+dashboard/              # index.html, app.css, app.js - no build step, no network
 screenshots/            # the three dossier shots, 1440x900
 vendor/makefun-board.ts # buildDossier, the library the gate reads
 _gatecheck.py           # local pre-submit checks: byte budgets, image limits, board shape
