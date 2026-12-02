@@ -167,3 +167,5 @@ Status key: [ ] open · [x] fixed · [~] accepted trade (cannot fix within const
 11. [~] #12/#~ re-indent only if byte budget allows (accepted trade: budget forbids)
 12. [ ] #15-#17 submit pipeline (commit, push, store, bundle, submit, rotate creds)
 13. [ ] #4/#8 use entries strategically; nothing to fix in code
+
+- [x] **#25 Bold visual pass (visible jump).** After #24 was honestly called a refinement, added three things that change the board's read at a glance: podium rank chips (#1 amber, #2-3 bright), a tinted hero implied-value column (cool-soft 32% on td.imp, tinted th.imp), and per-row 7d growth mini-bars (currentColor fill, |g| x 4% capped at 100). Null growth renders no bar (el skips null). Shots re-taken after build: 342,755 / 342,824 / 332,397 B, dossier text 64,114/65,536. Gates: determinism 6/6, verify 196/0, errcheck msgs [], clipcheck tableTop 668, detailcheck clipped []/errs [], fold cols 1024/1028.

@@ -330,7 +330,7 @@ for (var i = 0; i < cells.length; i++) {
 }
 function th(key, label, numeric) {
 var active = state.sort === key;
-return el('th', { scope: 'col', class: numeric ? 'num' : null, 'aria-sort': active ? (state.dir < 0 ? 'descending' : 'ascending') : 'none' },
+return el('th', { scope: 'col', class: (numeric ? 'num' : '') + (key === 'implied' ? ' imp' : '') || null, 'aria-sort': active ? (state.dir < 0 ? 'descending' : 'ascending') : 'none' },
   el('button', { type: 'button', onclick: function () {
     if (active) state.dir = -state.dir; else { state.sort = key; state.dir = key === 'rank' || key === 'name' ? 1 : -1; }
     render();
@@ -357,7 +357,7 @@ list.forEach(function (r) {
     el('td', null, el('div', { class: 'name' },
       el('b', { text: r.name }),
       el('span', { class: 'sub' },
-        el('span', { class: 'rk', text: '#' + r.rank }),
+        el('span', { class: 'rk' + (r.rank === 1 ? ' rk-first' : r.rank <= 3 ? ' rk-podium' : ''), text: '#' + r.rank }),
         el('span', { class: 'tag ' + (r.watchlist ? 'tag-wl' : 'tag-early'), text: r.watchlist ? 'watchlist' : 'early find' }),
         el('span', { text: r.category || 'Other' }),
         el('span', { text: chains || 'chain unlisted' })
@@ -368,13 +368,16 @@ list.forEach(function (r) {
       el('span', { class: 'gist', text: planSum(r, v) })
     ),
     el('td', { class: 'num', text: fmtUsd(r.tvl_usd) }),
-    el('td', { class: 'num ' + gClass, text: fmtPct(g) }),
+    el('td', { class: 'num ' + gClass },
+      el('span', { text: fmtPct(g) }),
+      g === null ? null : el('span', { class: 'gbar', 'aria-hidden': 'true' }, el('i', { style: 'width:' + Math.min(100, Math.round(Math.abs(g) * 4)) + '%' }))
+    ),
     el('td', { class: 'num' + (r.age_days === null ? ' age-unknown' : ''), text: fmtAge(r.age_days) }),
     el('td', { class: 'num cool odds' },
       el('span', { text: fmtOdds(r.odds) }),
       el('span', { class: 'meter', 'aria-hidden': 'true' }, el('i', { style: 'width:' + Math.round(r.odds * 100) + '%' }))
     ),
-    el('td', { class: 'num' }, el('div', { class: 'value' },
+    el('td', { class: 'num imp' }, el('div', { class: 'value' },
       el('b', { text: fmtUsd(r.implied_value_usd) }),
       el('span', { class: 'band', text: '#' + r.rank + ' / ' + r.rank_lo + '-' + r.rank_hi }),
       el('span', { class: 'band', text: fmtUsd(r.p25) + ' to ' + fmtUsd(r.p75) }),
