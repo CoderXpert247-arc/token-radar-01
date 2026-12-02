@@ -925,7 +925,7 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
         [`${snapshot.watchlist.length}/${snapshot.watchlist.length}`, 'watchlist protocols ranked', ''],
         [`${fmtMiss(evidence.missFinalLoo)} / ${fmtMiss(evidence.missFinalWalk)}`, `held-out miss (flat ${fmtMiss(evidence.missFlatLoo)} / ${fmtMiss(evidence.missFlatWalk)})`, 'cool'],
         [`${Math.round(c50.share * 100)}% + ${Math.round(c80.share * 100)}%`, `inside P25-P75 / P10-P90, stated 50% / 80%`, 'cool'],
-        [`${oddsFit.brierFinal.toFixed(3)} vs ${oddsFit.brierBase.toFixed(3)}`, 'ten-fold Brier vs base, lower wins', 'cool'],
+        [`${oddsFit.brierFinal.toFixed(3)}/${oddsFit.brierBase.toFixed(3)}`, 'ten-fold Brier vs base, lower wins', 'cool'],
         [`${evidence.kept.length + oddsFit.kept.length} of ${evidence.terms.length - 1 + oddsFit.terms.length - 1}`, 'terms kept by the two models', ''],
         [null, 'rows pass the wage test', 'accent'],
       ],
