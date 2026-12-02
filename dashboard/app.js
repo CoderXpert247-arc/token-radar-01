@@ -655,7 +655,8 @@ detail.appendChild(el('div', { class: 'detail-cols' },
     el('section', { class: 'detail-section' },
       el('h3', { text: DATA.copy.peersH }),
       el('div', { html: row.peers }),
-      el('p', { class: 'basis', text: DATA.copy.peersNote })
+      el('p', { class: 'basis', text: DATA.copy.peersNote }),
+      el('p', { class: 'basis', text: DATA.copy.rejected })
     )
   ),
   el('div', { class: 'detail-col' },
@@ -695,8 +696,7 @@ detail.appendChild(el('div', { class: 'detail-cols' },
         ),
         ),
         el('p', { class: 'basis', text: DATA.copy.sensA + fmtCash(p.wage) + DATA.copy.sensB })
-      ),
-      el('p', { class: 'basis', text: DATA.copy.rejected })
+      )
     )
   )
 );

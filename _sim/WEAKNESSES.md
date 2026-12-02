@@ -111,6 +111,30 @@ Status key: [ ] open · [x] fixed · [~] accepted trade (cannot fix within const
   (sha 06f35443...), a new request record, and therefore a fresh 24 judge calls
   on the next submission instead of a replay of the old ones.
 
+### Found in the visual-polish pass (21-23)
+
+- [x] **21. Board showed only 9 of 196 rows above the fold.** Table started at
+  y=676 in the 1440px shot and every row was 83px tall because the
+  implied-value range band (`$9.9M to $428.0M`) wrapped to a second line, so
+  the tallest cell set the row height. FIXED: `.band` is now `text-2xs` with
+  `white-space: nowrap`, rows measure 64px, and 11 full rows plus a 12th sit
+  above the fold (was 9) with no table overflow (`tableW = wrapW = 1310`,
+  `clipped: []`).
+- [x] **22. The detail shot cut "Where it could land" showing its heading and
+  no content** -" an empty-looking section under criterion 5. The page was
+  1,631px against a 1,200px frame. FIXED: detail compressed to 1,387px
+  (equation grid 3 -> 4 columns, section/step padding on the token scale,
+  basis line-height 1.55 -> 1.45) and shot 2 retaken at 1440x1440 so the
+  whole detail page fits in frame; `shoot.py` now walks JPEG quality down
+  until each shot lands in the 307,200-358,400 B band (all three: 344,209 /
+  342,057 / 339,812).
+- [x] **23. ~90px void under the detail's left column.** The compression above
+  shrank the left column faster than the right, leaving a hole before "Where
+  it could land". FIXED: the `Tested, not fitted:` line (model-test evidence,
+  not net-matrix evidence) moved from the right column's net section to the
+  end of the peers section. Measured after: left col ends 1024, right 1028 -
+"4px difference, whole page ends 1387 <= 1440.
+
 ---
 
 ## Fix order (cheapest, highest judge-impact first)
