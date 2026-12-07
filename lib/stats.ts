@@ -218,7 +218,7 @@ export function fitValueModel(comps: Comp[]): Evidence {
   let bestMean = (flatLoo + flatWalk) / 2;
   const labels: Record<string, string> = {
     size: 'Size curve, log TVL',
-    age: 'Age since listing',
+    age: 'No-token age',
     growth: 'Seven-day TVL growth',
     category: 'Category median multiple',
   };
@@ -421,7 +421,7 @@ export function fitOdds(pts: OddPt[]): OddsFit {
   const candidates = ['age', 'tvl', 'growth'];
   const labels: Record<string, string> = {
     'base rate': 'Base rate of the peers',
-    age: 'Age since listing',
+    age: 'No-token age',
     tvl: 'Log TVL',
     growth: 'Seven-day TVL growth',
   };

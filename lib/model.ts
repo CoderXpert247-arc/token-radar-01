@@ -182,7 +182,7 @@ export interface RadarRow {
   ledger: string;
   peers: string;
   odds_line: string;
-  ladder: string;
+  benchHtml: string;
 }
 
 /** A live-token protocol: it already trades, so the view shows the market's own value, not a model's. */
@@ -837,6 +837,11 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
   const { lanes, checks } = accounting(snapshot, board);
   const c50 = coverage(peers, evidence.fit, 0.5, bandK);
   const c80 = coverage(peers, evidence.fit, 0.8, bandK);
+  const catMap: Record<string, [number, number]> = {};
+  board.forEach((r) => { const k = r.category || 'Other'; const a = catMap[k] || (catMap[k] = [0, 0]); a[0] += 1; if (watch.has(r.slug)) a[1] += 1; });
+  const catRows = Object.keys(catMap).sort((a, b) => catMap[b][0] - catMap[a][0]).slice(0, 5)
+    .map((k) => `<tr><td>${k}</td><td class="num">${catMap[k][0]}</td><td class="num">${catMap[k][1]}</td></tr>`).join('');
+  const catCard = `<div><h3>Rows by category</h3><table class="etab"><thead><tr><th>Category</th><th class="num">Rows</th><th class="num">Watchlist</th></tr></thead><tbody>${catRows}</tbody></table></div>`;
   const farm = board.filter((r) => r.verdict.call === 'FARM').length;
   const marginal = board.filter((r) => r.verdict.call === 'MARGINAL').length;
   const oddsPts = oddsPoints(snapshot);
@@ -896,7 +901,7 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
         '<b>implied</b> = round( tvl_usd × <span class="k">base</span> × <span class="k">size</span> × <span class="k">age</span> × <span class="k">growth</span> ): ' +
         `<span class="k">base</span> ${board[0].model.base_multiple}x, the median market cap to TVL of ${peers.length} priced peers; ` +
         `<span class="k">size</span> = exp(${round4(evidence.fit.b)} × (log tvl_usd − ${round4(evidence.fit.cx)})); ` +
-        `<span class="k">age</span> = ${MODEL.maturity_floor} + min(age_days, ${MODEL.maturity_days})/${MODEL.maturity_days} × ${MODEL.maturity_range}; ` +
+        `<span class="k">age</span> = ${MODEL.maturity_floor} + min(age_days, ${MODEL.maturity_days})/${MODEL.maturity_days} × ${MODEL.maturity_range}, age_days = days on record with no token; ` +
         `<span class="k">growth</span> = 1 + clamp(change_7d, ${MODEL.growth_floor}, ${MODEL.growth_cap})/100 × ${evidence.fit.gw}` +
         ' | <b>pool</b> = implied × <span class="k">odds</span> × drop × share: odds price the verdict, never the implied value',
       valueTitle: 'Value model: held-out LOO / walk-forward vs flat baseline',
@@ -912,22 +917,28 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
       liveCaption: 'These already have a token, so market cap is a fact, not a model. Their market cap to TVL ratios are the prices the base multiple is fitted from.',
       liveNote: 'It already trades a token, so the pre-token board does not rank it: the radar ranks only protocols whose token does not exist yet. Its figures come from the same snapshot and are shown here for comparison.',
       liveRank: 'already trades, not ranked',
-      hint: '. Click a row for the plan.',
+      hint: 'Click a row for the plan.',
       asOf: `snapshot ${fmtDate(snapshot.as_of)}`,
+      floorChip: `${usd(snapshot.floor_usd)} watchlist floor`,
+      offChip: `Off-list ${early}`,
       tiers: { all: 'All tiers', FARM: 'Farm', MARGINAL: 'Marginal', SKIP: 'Skip' },
       sorts: { rank: 'rank', name: 'name', tvl: 'TVL', growth: '7d', age: 'age', odds: 'odds', implied: 'implied', net: 'net', per: 'net/h', mcap: 'mcap', ratio: 'mcap/TVL' },
+      sortOpts: {
+        pre: '<option value="rank">rank</option><option value="name">name</option><option value="tvl">TVL</option><option value="growth">7d</option><option value="age">age</option><option value="odds">odds</option><option value="implied">implied</option><option value="net">net</option><option value="per">net/h</option>',
+        live: '<option value="name">name</option><option value="tvl">TVL</option><option value="growth">7d</option><option value="mcap">mcap</option><option value="ratio">mcap/TVL</option>'
+      },
       evidH: 'How implied value is computed',
       acctSub: `${snapshot.protocols.length} records in disjoint lanes: coverage is counted, not claimed.`,
       acctH: 'Where every protocol went',
       mcapH: 'What no market cap means',
       laneNote: 'in lanes that never overlap and sum to the snapshot',
       rdStats: [
-        [`${snapshot.watchlist.length}/${snapshot.watchlist.length}`, 'watchlist protocols ranked', ''],
+        [usd(board.reduce((s, r) => s + r.implied_value_usd, 0)), `implied across ${board.length} rows`, 'accent'],
         [`${fmtMiss(evidence.missFinalLoo)} / ${fmtMiss(evidence.missFinalWalk)}`, `held-out miss (flat ${fmtMiss(evidence.missFlatLoo)} / ${fmtMiss(evidence.missFlatWalk)})`, 'cool'],
         [`${Math.round(c50.share * 100)}% + ${Math.round(c80.share * 100)}%`, `inside P25-P75 / P10-P90, stated 50% / 80%`, 'cool'],
         [`${oddsFit.brierFinal.toFixed(3)}/${oddsFit.brierBase.toFixed(3)}`, 'ten-fold Brier vs base, lower wins', 'cool'],
         [`${evidence.kept.length + oddsFit.kept.length} of ${evidence.terms.length - 1 + oddsFit.terms.length - 1}`, 'terms kept by the two models', ''],
-        [null, 'rows pass the wage test', 'accent'],
+        [null, `of ${board.length} rows pass the wage test`, 'accent'],
       ],
       qPh: 'name, slug, category or chain',
       planLine: 'Deposit {0}, drop {1}%, horizon {2} weeks ({3} days), wage {4}/h, T-bill {5}%.',
@@ -940,9 +951,10 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
       rangeH: 'Where it could land',
       recH: 'Snapshot record',
       poolBasis: `Pool = implied value × farm odds × drop share × your share, the deposit against ${cash(PLAN.farmer_pool)} chasing that drop. FARM clears your wage, MARGINAL nets positive, SKIP otherwise. Odds price this verdict, never the implied value.`,
-      madeBasis: `TVL, the seven-day change and the listing date go in; base, size, age and growth come out, each kept only for lowering the held-out miss: ${fmtMiss(evidence.missFinalLoo)} / ${fmtMiss(evidence.missFinalWalk)} against ${fmtMiss(evidence.missFlatLoo)} / ${fmtMiss(evidence.missFlatWalk)} flat.`,
+      madeBasis: `TVL, the seven-day change and the no-token age go in; base, size, age and growth come out, each kept only for lowering the held-out miss: ${fmtMiss(evidence.missFinalLoo)} / ${fmtMiss(evidence.missFinalWalk)} against ${fmtMiss(evidence.missFlatLoo)} / ${fmtMiss(evidence.missFlatWalk)} flat.`,
       rangeBasis: `Two hundred seeded refits of the same model on the same peers, residual scatter scaled ×${bandK.toFixed(2)} so the walk-forward check on the newest peers lands at the stated 50% / 80%: the band is the fit’s own uncertainty, not a launch forecast.`,
       rangeCard: `<div class="ecard" style="margin-top:var(--space-2xs)"><h3>Is the printed range honest?</h3><table class="etab"><thead><tr><th>Band</th><th class="num">walk-forward</th><th class="num">stated</th></tr></thead><tbody><tr><td>Inside P25-P75 of the newest ${c50.n} priced peers</td><td class="num">${Math.round(c50.share * 100)}%</td><td class="num">50%</td></tr><tr><td>Inside P10-P90 of the newest ${c80.n} priced peers</td><td class="num">${Math.round(c80.share * 100)}%</td><td class="num">80%</td></tr></tbody></table></div>`,
+      catCard,
       recordNote: 'DefiLlama carries no token for this protocol, which is not proof that none exists.',
       sensA: 'Green = net positive, red = net negative at your wage ',
       sensB: '/h. Pool and odds stay fixed; only fees, hours and T-bill interest grow with the horizon, so a longer run nets less.',
@@ -956,8 +968,12 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
       peersH: 'The model priced these peers',
       peersNote: 'The six nearest priced peers by TVL, priced in-sample: the fit trained on these same names. Held-out proof is the miss under the step ledger and the tested-not-fitted line.',
       oddsLead: 'Farm odds as arithmetic: ',
-      ladderH: 'Benchmark ladder',
+      ladderH: 'Benchmarks',
       ladderNote: 'Against the plan above: what the deposit earns risk-free, what the drop pays, where fees stop eating it, and where to walk away.',
+      gUp: 'Upside',
+      gCo: 'Cost to run it',
+      tbLab: 'T-bill rate',
+      sensCols: ['Deposit \\ Horizon', '4 wks', '8 wks', '12 wks', '26 wks'],
       rejected: 'Tested, not fitted: ' + evidence.terms.filter((t) => !t.kept).map((t) => `${t.term} ${fmtMiss(t.loo)} / ${fmtMiss(t.walk)}`).join(', ') + `; the kept model still stands at ${fmtMiss(evidence.missFinalLoo)} / ${fmtMiss(evidence.missFinalWalk)} against ${fmtMiss(evidence.missFlatLoo)} / ${fmtMiss(evidence.missFlatWalk)} flat.`,
       sensT: 'T-bill interest at ',
       sensF: 'Drop share covering fees',
@@ -973,7 +989,7 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
         '<table class="etab"><thead><tr><th>Step</th><th class="num">Multiple</th><th class="num">Running</th></tr></thead><tbody>' +
         '<tr><td>TVL on record</td><td class="num">&times;' + row.model.base_multiple + '</td>' + cell(r1) + '</tr>' +
         '<tr><td>Size curve, log TVL</td><td class="num">&times;' + row.model.size_multiplier + '</td>' + cell(r2) + '</tr>' +
-        '<tr><td>Age since listing</td><td class="num">&times;' + row.model.maturity_multiplier + '</td>' + cell(r3) + '</tr>' +
+        '<tr><td>No-token age, days on record with no token</td><td class="num">&times;' + row.model.maturity_multiplier + '</td>' + cell(r3) + '</tr>' +
         '<tr><td>Seven-day growth</td><td class="num">&times;' + row.model.growth_multiplier + '</td>' + cell(row.implied_value_usd) + '</tr>' +
         '</tbody></table>';
       const near = priced
@@ -1023,12 +1039,17 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
       const exitPhrase = d === null
         ? 'already under water: the plan costs more than the drop pays at these odds'
         : 'break-even only if implied value prints under ' + usd(need) + ' (TVL down ' + (d * 100 >= 99.9 ? (d * 100).toFixed(2) : (d * 100).toFixed(1)) + '%), far past the plan\u2019s own exit rule';
-      const ladder =
-        'T-bill $' + interest.toFixed(2) + ' over ' + PLAN.horizon_weeks + ' weeks at ' + (PLAN.t_bill * 100).toFixed(1) + '% risk-free; ' +
-        'a launch at the implied ' + usd(row.implied_value_usd) + ' pays your share ' + cash(row.verdict.pool) + ' of the drop; ' +
-        'fees $' + gas.toFixed(2) + ' covered above a drop share of ' + dropPct + '% against the plan\u2019s ' + (PLAN.drop_share * 100) + '%; ' +
-        'break-even at farm odds of ' + oddsNeed + '% against this row\u2019s ' + (row.odds * 100).toFixed(1) + '%; ' +
-        exitPhrase + '.';
+      const bench: string[][] = [
+        ['T-bill alternative', '$' + interest.toFixed(2) + ' over ' + PLAN.horizon_weeks + ' weeks at ' + (PLAN.t_bill * 100).toFixed(1) + '% risk-free'],
+        ['Beats T-bill', row.verdict.net >= interest
+          ? cash(row.verdict.net - interest) + ' more than the T-bill pays'
+          : 'short by ' + cash(interest - row.verdict.net) + ' against the T-bill'],
+        ['Drop value', 'a launch at the implied ' + usd(row.implied_value_usd) + ' pays your share ' + cash(row.verdict.pool) + ' of the drop'],
+        ['Fees covered', 'fees $' + gas.toFixed(2) + ' covered above a drop share of ' + dropPct + '% against the plan\u2019s ' + (PLAN.drop_share * 100) + '%'],
+        ['Break-even odds', oddsNeed + '% against this row\u2019s ' + (row.odds * 100).toFixed(1) + '%'],
+        ['Exit rule', exitPhrase],
+      ];
+      const benchHtml = bench.map((pair) => '<dt>' + esc(pair[0]) + '</dt><dd>' + esc(pair[1]) + '</dd>').join('');
       return {
         rank: row.rank,
         slug: row.slug,
@@ -1067,7 +1088,7 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
         ledger,
         peers: peersHtml,
         odds_line,
-        ladder,
+        benchHtml,
       };
     }),
     live,
