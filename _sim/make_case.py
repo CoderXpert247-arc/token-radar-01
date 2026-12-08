@@ -1,5 +1,7 @@
 import json, sys
 
+import utils.transport
+import utils.session
 GAME = sys.argv[1] if len(sys.argv) > 1 else 'kiencx'
 OURS = r'C:\Users\HP\makefun\radar-repo\screenshots'
 THEIRS = r'C:\Users\HP\AppData\Local\Temp\opencode\covers'

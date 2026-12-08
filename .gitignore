@@ -4,3 +4,5 @@ outB/
 __pycache__/
 *.pyc
 out2/
+config.bat
+node_modules
